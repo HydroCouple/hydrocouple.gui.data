@@ -2,8 +2,8 @@
  * @file Precipitation.hpp
  * @brief In-memory precipitation-frequency values and validated storm generation.
  * @details All values are owning, source-neutral copies. Parsers never execute service
- * responses or write files. Canonical precipitation depths are millimetres; storm
- * times are elapsed minutes and intensities are millimetres per hour.
+ * responses or write files. Canonical precipitation depths are millimeters; storm
+ * times are elapsed minutes and intensities are millimeters per hour.
  * @author Caleb Buahin <caleb.buahin@gmail.com>
  * @copyright Copyright (c) 2026 Caleb Buahin. All rights reserved.
  * @license GPL-3.0-or-later
@@ -64,7 +64,7 @@ struct StormMethod {
 /** @brief Immutable inputs for one regular-interval synthetic storm. */
 struct StormRequest {
     QString method = "scs-ii"; ///< Key returned by stormMethods().
-    double depthMm = 25.4; ///< Selected total precipitation in millimetres.
+    double depthMm = 25.4; ///< Selected total precipitation in millimeters.
     int durationMinutes = 1440; ///< Positive duration, divisible by intervalMinutes.
     int intervalMinutes = 5; ///< Positive regular recording interval.
     double peakRatio = .5; ///< Relative peak time for triangular/alternating block.
@@ -98,7 +98,7 @@ QUrl frequencyUrl(const FrequencyQuery &query, QString *error = nullptr);
  * @return True after complete dimension, unit and finite-value validation. */
 bool parseFrequencyResponse(const QByteArray &response, const FrequencyQuery &query,
                             FrequencyTable *table, QString *error = nullptr);
-/** @brief Decode a NOAA cumulative temporal CSV into source-labelled normalized curves.
+/** @brief Decode a NOAA cumulative temporal CSV into source-labeled normalized curves.
  * @param[in] response Bounded comma-delimited temporal product bytes.
  * @param[in] area Explicit temporal-area identity supplied by the request.
  * @param[in] durationMinutes Native product duration.

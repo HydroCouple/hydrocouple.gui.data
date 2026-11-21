@@ -35,7 +35,7 @@ openswmmvis_add_extension(openswmm_data
 set_target_properties(openswmm_data PROPERTIES AUTORCC ON)
 target_link_libraries(openswmm_data PRIVATE GDAL::GDAL Qt6::Svg)
 # Source consumers opt into these tests; a standalone Data build keeps them on.
-option(OPENSWMM_DATA_BUILD_TESTS "Build offline catalogue/geometry checks" ${PROJECT_IS_TOP_LEVEL})
+option(OPENSWMM_DATA_BUILD_TESTS "Build offline catalog/geometry checks" ${PROJECT_IS_TOP_LEVEL})
 if(OPENSWMM_DATA_BUILD_TESTS)
     find_package(Qt6 REQUIRED COMPONENTS Test)
     enable_testing()

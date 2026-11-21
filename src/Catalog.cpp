@@ -100,7 +100,7 @@ QList<Item> parseCatalogue(Source source, const QJsonObject &document, const QJs
     if (source == Source::Terrain && !document.value("errors").toArray().isEmpty()) {
         if (error) {
             const auto detail = document.value("errors").toArray().first();
-            *error = QStringLiteral("The elevation catalogue reported an error: %1")
+            *error = QStringLiteral("The elevation catalog reported an error: %1")
                          .arg(detail.isString() ? detail.toString().left(500)
                                                 : QStringLiteral("request refused"));
         }
@@ -109,14 +109,14 @@ QList<Item> parseCatalogue(Source source, const QJsonObject &document, const QJs
     const QString key = source == Source::Sites ? "features" : "items";
     if (!document.value(key).isArray()) {
         if (error)
-            *error = "The service response has no supported catalogue records.";
+            *error = "The service response has no supported catalog records.";
         return result;
     }
     const auto rows = document.value(key).toArray();
     if (rows.size() > 5000) {
         if (error)
             *error =
-                "This catalogue is too large for one preview. Narrow the area or use a smaller request.";
+                "This catalog is too large for one preview. Narrow the area or use a smaller request.";
         return result;
     }
     QSet<QString> seen;

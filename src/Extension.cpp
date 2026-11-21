@@ -25,7 +25,7 @@
 using namespace OpenSWMM::Sdk;
 using namespace OpenSWMM::Data;
 
-/** @brief Independently built catalogue-preview plugin with dynamically hosted contributions. */
+/** @brief Independently built catalog-preview plugin with dynamically hosted contributions. */
 class DataExtension final : public QObject,
                             public IGuiExtension,
                             public IPreferencesPageFactory
@@ -159,7 +159,7 @@ public:
         mLimit = new QSpinBox(page);
         mLimit->setRange(1, 5000);
         mLimit->setValue(settings->value("previewLimit", 500).toInt());
-        form->addRow(tr("Maximum catalogue records per preview"), mLimit);
+        form->addRow(tr("Maximum catalog records per preview"), mLimit);
         mRibbonChoice = new QComboBox(page);
         mRibbonChoice->setObjectName("dataRibbonPlacement");
         mRibbonChoice->addItem(tr("Toolbox only"), "toolbox");
@@ -173,7 +173,7 @@ public:
         ribbonNote->setWordWrap(true);
         form->addRow(ribbonNote);
         auto *note = new QLabel(
-            tr("Large areas may contain more records. The preview reports when more catalogue results are available."),
+            tr("Large areas may contain more records. The preview reports when more catalog results are available."),
             page);
         note->setWordWrap(true);
         form->addRow(note);

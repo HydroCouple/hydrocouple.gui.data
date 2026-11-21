@@ -2,7 +2,7 @@
  * @file test_preview.cpp
  * @brief Offline public-SDK acceptance of review authority, retained gages and attribute filtering.
  * @details A copied-state host holds notifications and worker completions independently.
- * Tests exercise the actual panel through ordinary controls and saved catalogues,
+ * Tests exercise the actual panel through ordinary controls and saved catalogs,
  * including labeled map populations, full property inspection, filtered export identity,
  * and delayed native invalidation. No native GUI headers, engine handles, remote services
  * or temporary files are needed.
@@ -59,7 +59,7 @@ using OpenSWMM::Data::PreviewPanel;
 
 namespace
 {
-/** @brief Produce a small exact WGS84 review polygon, optionally moved outside the catalogue. */
+/** @brief Produce a small exact WGS84 review polygon, optionally moved outside the catalog. */
 QJsonObject polygon(bool distant = false)
 {
     const double x = distant ? -60. : -77.;
@@ -939,7 +939,7 @@ struct Fixture {
             host.jobs.back()->complete();
         return true;
     }
-    /** @brief Read the user-visible catalogue row count. */
+    /** @brief Read the user-visible catalog row count. */
     int rows() const { return control<QTableView>("dataCatalogue")->model()->rowCount(); }
     /** @brief Select the reviewed item and allow the UI to enable explicit GIS export.
      * @details The row also selects the native preview feature. Its evidence is
@@ -953,7 +953,7 @@ struct Fixture {
         if (settled)
             host.drain();
     }
-    /** @brief Read the catalogue IDs of the selected rows, sorted for comparison. */
+    /** @brief Read the catalog IDs of the selected rows, sorted for comparison. */
     QStringList selectedIds() const
     {
         QStringList result;
@@ -1184,14 +1184,14 @@ private slots:
         emit reply->downloadProgress(10, 100);
         emit reply->downloadProgress(20, 100);
         emit reply->downloadProgress(30, 100);
-        QCOMPARE(f.host.events.filter("Receiving catalogue metadata").size(), 1);
+        QCOMPARE(f.host.events.filter("Receiving catalog metadata").size(), 1);
         reply->complete();
         f.host.jobs.back()->complete();
         QCOMPARE(f.host.activeProgress(), 0);
-        QVERIFY(f.host.events.join('\n').contains("Saving catalogue cache"));
+        QVERIFY(f.host.events.join('\n').contains("Saving catalog cache"));
         f.select(); f.exportSelection();
         QCOMPARE(f.host.activeProgress(), 0);
-        QVERIFY(f.host.events.join('\n').contains("Save selected catalogue features"));
+        QVERIFY(f.host.events.join('\n').contains("Save selected catalog features"));
         for (const auto &task : f.host.tasks) QCOMPARE(task.outcome, ProgressOutcome::Succeeded);
     }
     /** @brief Synchronous shared-log publication may destroy the panel at start or during byte updates. */
@@ -1269,7 +1269,7 @@ private slots:
         QVERIFY(f.control<QPushButton>("dataCancel")->isHidden());
         QVERIFY(f.control<QLabel>("dataStatus")->text().contains("Added 2 series"));
     }
-    /** @brief A cancelled or invalidated native import cannot report a late success. */
+    /** @brief A canceled or invalidated native import cannot report a late success. */
     void nativeImportCancellationAndStaleCompletion()
     {
         Fixture f;
@@ -1285,7 +1285,7 @@ private slots:
         auto *job = f.host.jobs.back().get();
         f.panel->cancel();
         QVERIFY(job->cancelled);
-        QVERIFY(f.control<QLabel>("dataStatus")->text().contains("Layer import cancelled"));
+        QVERIFY(f.control<QLabel>("dataStatus")->text().contains("Layer import canceled"));
         const auto before = f.control<QLabel>("dataStatus")->text();
         TimeSeriesImportResult imported;
         imported.layerId = "late";
@@ -2598,7 +2598,7 @@ private slots:
         QCOMPARE(reviewed.rows(), 0);
         QVERIFY(!reviewed.hasOverlay());
     }
-    /** @brief Reentrant catalogue startup cannot replace the admitted request's data or provenance. */
+    /** @brief Reentrant catalog startup cannot replace the admitted request's data or provenance. */
     void nestedCatalogueStartCannotStealOuterReview()
     {
         Fixture f;

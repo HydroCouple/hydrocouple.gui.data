@@ -81,7 +81,7 @@ The displayed/model-ready interval intensity is:
 
 `intensity[i] = depth[i] × 60 / intervalMinutes`
 
-Depths are canonical millimetres and intensities are millimetres per hour.
+Depths are canonical millimeters and intensities are millimeters per hour.
 Generation uses a regular interval and requires the total duration to divide
 evenly by it. SCS and MSE3 retain their native 24-hour duration; shortening their
 duration is refused. No implicit duration compression or extraction is applied.
@@ -128,7 +128,7 @@ The fitted relationship is:
 
 `I(d) = a / (d + b)^c`
 
-Here `d` and `b` are minutes and `I` is millimetres per hour. The fit requires
+Here `d` and `b` are minutes and `I` is millimeters per hour. The fit requires
 positive source depths, at least four returned duration knots within the storm,
 a positive shift `b`, and `0 < c < 1`. The selected interval must be at least
 the shortest returned duration. Storm duration must stay within the returned
@@ -182,7 +182,7 @@ convert annual maxima to partial-duration estimates, or convert recurrence
 labels to annual exceedance probabilities. Choose the intended source basis
 when fetching.
 
-English source depths are converted from inches to millimetres. Source
+English source depths are converted from inches to millimeters. Source
 intensities are converted to canonical depth using their source duration;
 display and generation retain explicit rainfall units. Choosing a source
 confidence bound is separate from choosing a temporal-distribution percentile.

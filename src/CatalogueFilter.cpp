@@ -1,6 +1,6 @@
 /**
  * @file CatalogueFilter.cpp
- * @brief Case-insensitive literal and finite numeric catalogue-property predicates.
+ * @brief Case-insensitive literal and finite numeric catalog-property predicates.
  * @author Caleb Buahin <caleb.buahin@gmail.com>
  * @copyright Copyright (c) 2026 Caleb Buahin. All rights reserved.
  * @license GPL-3.0-or-later

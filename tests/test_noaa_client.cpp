@@ -220,7 +220,7 @@ private slots:
         QVERIFY(!client.fetchTemporal("orb", "general", 1440, &error));
         QVERIFY(network.requests.isEmpty());
     }
-    /** @brief Cancelled callbacks cannot publish data, even if already queued. */
+    /** @brief Canceled callbacks cannot publish data, even if already queued. */
     void cancellationRetiresCallbacks()
     {
         Network network;
@@ -315,7 +315,7 @@ private slots:
         QVERIFY(failure.contains("memory limit"));
         QVERIFY(!client.isBusy());
     }
-    /** @brief Cancelling backoff prevents a later live retry. */
+    /** @brief Canceling backoff prevents a later live retry. */
     void cancellationStopsRetry()
     {
         Network network;

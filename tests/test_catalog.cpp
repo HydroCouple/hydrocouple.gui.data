@@ -1,6 +1,6 @@
 /**
  * @file test_catalog.cpp
- * @brief Offline coverage for exact-area catalogue filtering and cancellation.
+ * @brief Offline coverage for exact-area catalog filtering and cancellation.
  * @details Synthetic coordinates isolate polygon holes, multiple parts and intersecting product
  * envelopes. Tests make no network requests and do not read a user's project or credentials.
  * @author Caleb Buahin <caleb.buahin@gmail.com>

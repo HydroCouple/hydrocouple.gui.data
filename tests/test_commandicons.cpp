@@ -35,9 +35,9 @@ public:
 private:
     QPalette mOriginal; ///< Owning original palette.
 };
-/** @brief Find a visible glyph colour independently of antialiased transparent margins.
+/** @brief Find a visible glyph color independently of antialiased transparent margins.
  * @param[in] pixmap Actual icon raster, including device-pixel metadata.
- * @return Most opaque pixel colour, or transparent when no glyph was rendered. */
+ * @return Most opaque pixel color, or transparent when no glyph was rendered. */
 QColor ink(const QPixmap &pixmap)
 {
     QColor result(Qt::transparent);

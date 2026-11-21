@@ -325,7 +325,7 @@ QString cropRaster(const QStringList &paths, const QString &cutline, const QStri
     if (!derived || usageError || job.isCancelled()) {
         QFile::remove(output);
         return QStringLiteral(
-            "DEM clipping was cancelled or failed; original tiles were retained.");
+            "DEM clipping was canceled or failed; original tiles were retained.");
     }
     const auto error = validateRaster(output, job, metadata);
     if (!error.isEmpty() || job.isCancelled())
@@ -359,7 +359,7 @@ public:
     PayloadRequest request;     ///< Immutable owning inputs for the accepted run.
     PayloadResult result;       ///< Growing committed-output list, copied for terminal delivery.
     QPointer<QNetworkReply> reply; ///< Active caller-owned reply, aborted/deleted on termination.
-    Sdk::IJob *job = nullptr; ///< Borrowed host-retained worker handle; cancelled without deletion.
+    Sdk::IJob *job = nullptr; ///< Borrowed host-retained worker handle; canceled without deletion.
     std::unique_ptr<QSaveFile>
         output;        ///< Owned uncommitted original-tile writer; reset discards partial bytes.
     QString directory; ///< New unique run directory; no earlier run is reused or overwritten.
@@ -380,7 +380,7 @@ public:
     int pageIndex = 0; ///< One-based observation page count for the current site.
     qint64 siteBytes = 0;   ///< Accumulated raw JSON bytes enforcing the per-site bound.
     qint64 received = 0;    ///< Current transfer bytes, reset for redirects/retries.
-    quint64 generation = 0; ///< Work token invalidated before aborting IO or cancelling workers.
+    quint64 generation = 0; ///< Work token invalidated before aborting IO or canceling workers.
     bool running = false;   ///< Accepted run still owns transfer/processing authority.
     bool finishing = false; ///< Terminal signal is queued; new starts wait until delivery.
 
@@ -764,7 +764,7 @@ public:
                 if (!ok || !parsed->error.isEmpty()) {
                     d.finish(!parsed->error.isEmpty() ? parsed->error
                              : error.isEmpty()
-                                 ? QStringLiteral("Observation parsing was cancelled.")
+                                 ? QStringLiteral("Observation parsing was canceled.")
                                  : error);
                     return;
                 }
@@ -883,7 +883,7 @@ public:
                     QFile::remove(partial);
                     d.finish(!failure->isEmpty() ? *failure
                              : error.isEmpty()
-                                 ? QStringLiteral("Observation CSV preparation was cancelled.")
+                                 ? QStringLiteral("Observation CSV preparation was canceled.")
                                  : error);
                     return;
                 }
@@ -962,7 +962,7 @@ public:
                 if (!ok || !error->isEmpty() || !QFileInfo::exists(partial)) {
                     QFile::remove(partial);
                     d.finish(!error->isEmpty()  ? *error
-                             : detail.isEmpty() ? QStringLiteral("DEM clipping was cancelled.")
+                             : detail.isEmpty() ? QStringLiteral("DEM clipping was canceled.")
                                                 : detail);
                     return;
                 }
@@ -1014,7 +1014,7 @@ public:
                 d.job = nullptr;
                 if (!ok || !error->isEmpty()) {
                     d.finish(!error->isEmpty()  ? *error
-                             : detail.isEmpty() ? QStringLiteral("Raster validation was cancelled.")
+                             : detail.isEmpty() ? QStringLiteral("Raster validation was canceled.")
                                                 : detail);
                     return;
                 }

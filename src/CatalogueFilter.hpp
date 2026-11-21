@@ -1,6 +1,6 @@
 /**
  * @file CatalogueFilter.hpp
- * @brief Local, literal property filtering over reviewed catalogue identities.
+ * @brief Local, literal property filtering over reviewed catalog identities.
  * @details Filtering never changes the source query, stored records or review authority.
  * @author Caleb Buahin <caleb.buahin@gmail.com>
  * @copyright Copyright (c) 2026 Caleb Buahin. All rights reserved.

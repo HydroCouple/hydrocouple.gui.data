@@ -42,7 +42,7 @@ version, not evidence of a release tag.
   the exact reviewed viewport or loaded polygon, including holes and multiple parts.
 - A simpler source-specific download flow with optional details and advanced controls.
 
-- Embedded, theme-aware gage and DEM catalogue icons for menu and ribbon commands.
+- Embedded, theme-aware gage and DEM catalog icons for menu and ribbon commands.
 
 - Session-only USGS preview feature layers with native attribute tables, queries,
   selection, styling and labels; temporary layers stay out of project saves.
@@ -53,13 +53,13 @@ version, not evidence of a release tag.
   [HydroCouple/hydrocouple.gui.data](https://github.com/HydroCouple/hydrocouple.gui.data).
 
 - Independently built Qt plugin using the installed GUI SDK (initially 1.1; now 1.7).
-- Data ribbon, catalogue-preview dock and preview-limit preferences.
+- Data ribbon, catalog-preview dock and preview-limit preferences.
 - Offline public-SDK preview lifecycle, stale-completion and invalidation acceptance tests.
 - USGS monitoring-site and National Map elevation-footprint previews using the
   current viewport or an exact loaded boundary polygon, preserving holes and parts.
-- Filtered catalogue overlays and explicit selected-record GeoJSON export with review provenance.
-- Project-local catalogue cache, offline saved-response review and cancellation.
-- Offline catalogue/geometry tests and Doxygen source/API documentation.
+- Filtered catalog overlays and explicit selected-record GeoJSON export with review provenance.
+- Project-local catalog cache, offline saved-response review and cancellation.
+- Offline catalog/geometry tests and Doxygen source/API documentation.
 - GPL-3.0-or-later licensing matching the GUI.
 - GUI-aligned documentation theme and repository contribution, security,
   privacy and contributor-agreement conventions.

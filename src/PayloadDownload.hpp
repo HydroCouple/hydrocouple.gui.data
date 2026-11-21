@@ -37,12 +37,12 @@ struct PayloadResult {
     QStringList
         rasterPaths; ///< Only successfully validated DEMs cropped/masked to the reviewed area.
     QString
-        descriptorPath; ///< Complete source-neutral import JSON; empty for empty/failed/cancelled runs.
+        descriptorPath; ///< Complete source-neutral import JSON; empty for empty/failed/canceled runs.
     QUuid importId;     ///< Immutable idempotence/dataset UUID for this completed collection.
-    QString manifestPath;   ///< JSON manifest recording complete, failed or cancelled outcome.
+    QString manifestPath;   ///< JSON manifest recording complete, failed or canceled outcome.
     QString error;          ///< Plain failure detail, empty on success or explicit cancellation.
     bool cancelled = false; ///< Explicit user/host cancellation stopped this run.
-    bool partial = false;   ///< A failed/cancelled run retained one or more complete files.
+    bool partial = false;   ///< A failed/canceled run retained one or more complete files.
     qint64 observationCount =
         0; ///< Deduplicated source rows in saved CSVs; zero includes an empty requested period.
 };

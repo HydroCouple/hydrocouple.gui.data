@@ -263,7 +263,7 @@ QJsonObject area()
                R"({"type":"MultiPolygon","coordinates":[[[[1,1],[5,1],[5,5],[1,5],[1,1]],[[2,2],[2,4],[4,4],[4,2],[2,2]]],[[[7,1],[9,1],[9,3],[7,3],[7,1]]]]})")
         .object();
 }
-/** @brief Create a valid local 10×10 metre-unit elevation GeoTIFF, with zero-valued valid cells. */
+/** @brief Create a valid local 10×10 meter-unit elevation GeoTIFF, with zero-valued valid cells. */
 QByteArray raster(const QString &directory, int width = 10, double origin = 0, double elevation = 0)
 {
     GDALAllRegister();
@@ -339,7 +339,7 @@ private slots:
         QCOMPARE(host.activeProgress(), 0);
         QVERIFY(host.networkClient.requests.isEmpty());
     }
-    /** @brief Cancelling during shared begin keeps one terminal result and no orphan progress or network work. */
+    /** @brief Canceling during shared begin keeps one terminal result and no orphan progress or network work. */
     void cancellationDuringProgressBegin()
     {
         Host host;
@@ -689,7 +689,7 @@ private slots:
         float pixels[32];
         QCOMPARE(band->RasterIO(GF_Read, 0, 0, 8, 4, pixels, 8, 4, GDT_Float32, 0, 0), CE_None);
         QCOMPARE(pixels[0], 0.0f);              // Valid terrain elevation, never used as nodata.
-        QVERIFY(std::isnan(pixels[1 * 8 + 1])); // Hole centred on (2.5, 3.5).
+        QVERIFY(std::isnan(pixels[1 * 8 + 1])); // Hole centered on (2.5, 3.5).
         QVERIFY(std::isnan(pixels[1 * 8 + 5])); // Gap between disconnected parts.
         QCOMPARE(pixels[2 * 8 + 6], 12.5f);     // Separate polygon uses the second downloaded tile.
         GByte mask[32];

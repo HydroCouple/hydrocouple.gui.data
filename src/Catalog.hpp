@@ -1,8 +1,8 @@
 /**
  * @file Catalog.hpp
- * @brief Provider-neutral catalogue records and exact preview-area filtering.
+ * @brief Provider-neutral catalog records and exact preview-area filtering.
  * @details Geometry uses WGS84 longitude/latitude. These value-only operations can run in a host
- * job without model or widget access. Coverage envelopes supplied by TNM are labelled catalogue
+ * job without model or widget access. Coverage envelopes supplied by TNM are labeled catalog
  * footprints; they do not assert that every pixel in the envelope contains elevation data.
  * @author Caleb Buahin <caleb.buahin@gmail.com>
  * @date 2026
@@ -20,13 +20,13 @@
 
 namespace OpenSWMM::Data
 {
-/** @brief Available catalogue adapters for preview and explicit payload retrieval. */
+/** @brief Available catalog adapters for preview and explicit payload retrieval. */
 enum class Source { Sites, Terrain };
 /** @brief Owning metadata for one selectable site or source product. */
 struct Item {
     QString id;           ///< Stable source identity, retained with the reviewed area.
     QString title;        ///< User-facing station/product name.
-    QJsonObject geometry; ///< WGS84 site point or catalogue coverage polygon.
+    QJsonObject geometry; ///< WGS84 site point or catalog coverage polygon.
     QJsonObject metadata; ///< Original properties, including provenance and source attributes.
     QUrl download;        ///< Advertised product URL, used only by an explicit payload download.
 };
@@ -39,7 +39,7 @@ QJsonObject catalogueProperties(const Item &item);
  * @param[out] error Optional geometry/range failure detail.
  * @return Envelope rectangle, or empty on invalid geometry; dateline-spanning areas are refused. */
 QRectF areaEnvelope(const QJsonObject &area, QString *error = nullptr);
-/** @brief Build an official service request for catalogue metadata only.
+/** @brief Build an official service request for catalog metadata only.
  * @param[in] source Sites or elevation products.
  * @param[in] area Frozen exact search polygon.
  * @param[in] dataset TNM dataset name for terrain; ignored for monitoring locations.
@@ -48,7 +48,7 @@ QRectF areaEnvelope(const QJsonObject &area, QString *error = nullptr);
  * @return HTTPS request URL, or empty when area validation fails. */
 QUrl catalogueUrl(Source source, const QJsonObject &area, const QString &dataset, int limit,
                   QString *error = nullptr);
-/** @brief Decode catalogue metadata and retain only geometry intersecting the exact area.
+/** @brief Decode catalog metadata and retain only geometry intersecting the exact area.
  * @param[in] source Expected service adapter.
  * @param[in] document Parsed raw response; no script or expression is executed.
  * @param[in] area Frozen WGS84 polygon, not merely its envelope.

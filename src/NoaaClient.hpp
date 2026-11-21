@@ -66,9 +66,9 @@ signals:
     void frequencyReady(const OpenSWMM::Data::FrequencyTable &table);
     /** @brief Accepted patterns for the explicitly requested region/area/duration. */
     void temporalReady(const QList<OpenSWMM::Data::CumulativeCurve> &curves);
-    /** @brief An accepted request failed; no earlier value is relabelled as current. */
+    /** @brief An accepted request failed; no earlier value is relabeled as current. */
     void failed(const QString &message);
-    /** @brief Active request was cancelled or superseded, before another begins. */
+    /** @brief Active request was canceled or superseded, before another begins. */
     void cancelled();
     /** @brief Busy state changes on request acceptance and settlement. */
     void busyChanged(bool busy);
@@ -92,11 +92,11 @@ private:
     QPointer<QObject> mLifetime; ///< Policy/host lifetime guard.
     QPointer<QNetworkReply> mReply; ///< Caller-owned current reply.
     QTimer mRetry; ///< Cancellable bounded backoff, owned by this client.
-    quint64 mGeneration = 0; ///< Invalidates every superseded or cancelled callback.
+    quint64 mGeneration = 0; ///< Invalidates every superseded or canceled callback.
     bool mBusy = false; ///< True for network work or waiting retry.
     Kind mKind = Kind::Frequency; ///< Immutable for one accepted request generation.
     FrequencyQuery mQuery; ///< Exact point options retained for canonical parsing.
-    QString mArea; ///< Explicit temporal identity for source-labelled curves.
+    QString mArea; ///< Explicit temporal identity for source-labeled curves.
     int mDuration = 0; ///< Temporal native duration in minutes.
 };
 }

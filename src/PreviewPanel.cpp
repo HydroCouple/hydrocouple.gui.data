@@ -1,6 +1,6 @@
 /**
  * @file PreviewPanel.cpp
- * @brief Compact area/preview/download workflow with optional catalogue inspection.
+ * @brief Compact area/preview/download workflow with optional catalog inspection.
  * @details Generation counters discard late replies/jobs after area changes. Metadata requests
  * are separate from explicit observation/raster transfers. Cancellation aborts network IO and
  * cooperatively stops parsing. Output data and provenance use user-chosen reviewable folders.
@@ -109,7 +109,7 @@ PreviewPanel::PreviewPanel(Sdk::ExtensionHost *host, QWidget *parent)
     mCancel = new QPushButton(tr("Cancel"), this);
     mCancel->setObjectName("dataCancel");
     mCache = new QPushButton(tr("Use cached preview"), this);
-    mRecorded = new QPushButton(tr("Open saved catalogue…"), this);
+    mRecorded = new QPushButton(tr("Open saved catalog…"), this);
     buttons->addWidget(mPreview);
     buttons->addWidget(mClear);
     buttons->addWidget(mCancel);
@@ -235,7 +235,7 @@ PreviewPanel::PreviewPanel(Sdk::ExtensionHost *host, QWidget *parent)
     detailsLayout->addWidget(mAttributes);
     mExport = new QPushButton(tr("Save selected rows as a map layer"), this);
     mExport->setObjectName("dataExport");
-    mExport->setToolTip(tr("Save the selected, visible Data catalogue rows. "
+    mExport->setToolTip(tr("Save the selected, visible Data catalog rows. "
                            "Rows follow the preview layer's map selection."));
     detailsLayout->addWidget(mExport);
     auto *cacheRow = new QHBoxLayout;
@@ -276,14 +276,14 @@ PreviewPanel::PreviewPanel(Sdk::ExtensionHost *host, QWidget *parent)
         const QPointer<PreviewPanel> self(this);
         cancel();
         if (self)
-            mStatus->setText(tr("Cancelled."));
+            mStatus->setText(tr("Canceled."));
     });
     connect(mCache, &QPushButton::clicked, this, &PreviewPanel::useCache);
     connect(mRecorded, &QPushButton::clicked, this, [this]() {
         const QPointer<PreviewPanel> self(this);
         const auto path =
-            QFileDialog::getOpenFileName(this, tr("Open saved catalogue"), cacheDirectory(),
-                                         tr("JSON catalogues (*.json *.geojson *.body)"));
+            QFileDialog::getOpenFileName(this, tr("Open saved catalog"), cacheDirectory(),
+                                         tr("JSON catalogs (*.json *.geojson *.body)"));
         if (self && !path.isEmpty())
             loadCatalogue(path);
     });
@@ -384,7 +384,7 @@ PreviewPanel::PreviewPanel(Sdk::ExtensionHost *host, QWidget *parent)
         QString message;
         bool importWarnings = false;
         if (result.cancelled)
-            message = tr("Download cancelled.");
+            message = tr("Download canceled.");
         else if (!result.error.isEmpty())
             message = result.error;
         else if (mSource->currentIndex() == 0 && result.observationCount == 0)
@@ -576,13 +576,13 @@ void PreviewPanel::cancel()
 {
     const QPointer<PreviewPanel> self(this);
     ++mGeneration;
-    mPreviewProgress.finish(Sdk::ProgressOutcome::Cancelled, tr("Preview cancelled."));
+    mPreviewProgress.finish(Sdk::ProgressOutcome::Cancelled, tr("Preview canceled."));
     if (!self) return;
     const bool cancellingImport = mImportPending;
     mImportCancelRequested = cancellingImport;
     if (!cancellingImport)
         mImportProgress.finish(Sdk::ProgressOutcome::Cancelled,
-                                tr("Time-series layer import cancelled."));
+                                tr("Time-series layer import canceled."));
     auto *importJob = mImportJob;
     if (importJob && mHostLifetime)
         importJob->cancel();
@@ -610,8 +610,8 @@ void PreviewPanel::cancel()
         setBusy(false);
         if (cancellingImport && !mClosing)
             mStatus->setText(mToolId.isEmpty()
-                ? tr("Layer import cancelled. Downloaded observation files were retained.")
-                : tr("Cancelling layer import. Downloaded observation files are retained."));
+                ? tr("Layer import canceled. Downloaded observation files were retained.")
+                : tr("Canceling layer import. Downloaded observation files are retained."));
     }
 }
 void PreviewPanel::setBusy(bool busy)
@@ -1258,7 +1258,7 @@ bool PreviewPanel::beginPreview()
     const bool rebound = previousSession != mSessionId || previousLoad != mLoadGeneration ||
                          previousInstance != mInstance;
     if (mGeneration != beforeBinding + (rebound ? 1 : 0))
-        return false; // A native query or binding callback explicitly cancelled this startup.
+        return false; // A native query or binding callback explicitly canceled this startup.
     const auto generation = mGeneration + 1;
     invalidate();
     if (!self || !mHostLifetime || generation != mGeneration)
@@ -1293,7 +1293,7 @@ bool PreviewPanel::beginPreview()
         return false;
     if (!mToolId.isEmpty())
         mPreviewProgress.configureToolRun(
-            {mToolId, {}, tr("Reviewed area, %1 catalogue").arg(source == Source::Sites
+            {mToolId, {}, tr("Reviewed area, %1 catalog").arg(source == Source::Sites
                              ? tr("USGS") : tr("3DEP")), mSessionId, mLoadGeneration},
             [this] { cancel(); });
     mPreviewProgress.begin(source == Source::Sites ? tr("USGS site preview") : tr("DEM footprint preview"));
@@ -1343,7 +1343,7 @@ void PreviewPanel::request(const QUrl &url, int attempt, int redirects)
                 if (generation != mGeneration)
                     return;
                 mPreviewProgress.update(total > 0 ? qBound(0., double(received) / total, 1.) : -1.,
-                                        tr("Receiving catalogue metadata"));
+                                        tr("Receiving catalog metadata"));
                 if (!self || !mHostLifetime || generation != mGeneration) return;
                 if (received > maxResponse || total > maxResponse) {
                     *exceeded = true;
@@ -1361,7 +1361,7 @@ void PreviewPanel::request(const QUrl &url, int attempt, int redirects)
             if (*exceeded) {
                 setBusy(false);
                 mStatus->setText(
-                    tr("Catalogue exceeds the preview size limit. Use a smaller area."));
+                    tr("Catalog exceeds the preview size limit. Use a smaller area."));
                 mPreviewProgress.finish(Sdk::ProgressOutcome::Failed, mStatus->text());
                 return;
             }
@@ -1395,7 +1395,7 @@ void PreviewPanel::request(const QUrl &url, int attempt, int redirects)
             const auto bytes = reply->readAll();
             if (bytes.size() > maxResponse) {
                 setBusy(false);
-                mStatus->setText(tr("Catalogue exceeds the preview size limit."));
+                mStatus->setText(tr("Catalog exceeds the preview size limit."));
                 mPreviewProgress.finish(Sdk::ProgressOutcome::Failed, mStatus->text());
                 return;
             }
@@ -1433,12 +1433,12 @@ void PreviewPanel::loadCatalogue(const QString &path)
     if (!beginPreview())
         return;
     const auto generation = mGeneration;
-    mPreviewProgress.update(-1, tr("Reading saved catalogue"));
+    mPreviewProgress.update(-1, tr("Reading saved catalog"));
     if (!self || !mHostLifetime || generation != mGeneration) return;
     QFile file(path);
     if (!file.open(QIODevice::ReadOnly) || file.size() > maxResponse) {
         setBusy(false);
-        mStatus->setText(tr("Cannot read a catalogue within the 20 MiB preview limit."));
+        mStatus->setText(tr("Cannot read a catalog within the 20 MiB preview limit."));
         mPreviewProgress.finish(Sdk::ProgressOutcome::Failed, mStatus->text());
         return;
     }
@@ -1462,7 +1462,7 @@ void PreviewPanel::useCache()
     if (!beginPreview())
         return;
     const auto generation = mGeneration;
-    mPreviewProgress.update(-1, tr("Reading cached catalogue"));
+    mPreviewProgress.update(-1, tr("Reading cached catalog"));
     if (!self || !mHostLifetime || generation != mGeneration) return;
     const auto directory = cacheDirectory();
     if (!self || generation != mGeneration)
@@ -1470,7 +1470,7 @@ void PreviewPanel::useCache()
     if (directory.isEmpty()) {
         setBusy(false);
         mStatus->setText(
-            tr("Save the model in a project folder before using its catalogue cache."));
+            tr("Save the model in a project folder before using its catalog cache."));
         mPreviewProgress.finish(Sdk::ProgressOutcome::Failed, mStatus->text());
         return;
     }
@@ -1513,16 +1513,16 @@ void PreviewPanel::parse(const QByteArray &bytes, bool cache)
     const auto source = mSource->currentIndex() == 0 ? Source::Sites : Source::Terrain;
     const QPointer<PreviewPanel> self(this);
     const auto hostLifetime = mHostLifetime;
-    mPreviewProgress.update(-1, tr("Filtering catalogue to the reviewed area"));
+    mPreviewProgress.update(-1, tr("Filtering catalog to the reviewed area"));
     if (!self || !hostLifetime || generation != mGeneration) return;
     auto *job = mPreviewProgress.runJob(
-        tr("Filter catalogue preview"),
+        tr("Filter catalog preview"),
         [bytes, area, source, result](Sdk::IJobContext &job) {
             QJsonParseError error;
             const auto document = QJsonDocument::fromJson(bytes, &error);
             if (error.error != QJsonParseError::NoError || !document.isObject()) {
                 result->error = error.error == QJsonParseError::NoError
-                                    ? QStringLiteral("A JSON catalogue object is required.")
+                                    ? QStringLiteral("A JSON catalog object is required.")
                                     : error.errorString();
                 return;
             }
@@ -1550,14 +1550,14 @@ void PreviewPanel::parse(const QByteArray &bytes, bool cache)
             if (!ok || !result->error.isEmpty()) {
                 mStatus->setText(!result->error.isEmpty() ? result->error
                                  : !error.isEmpty()       ? error
-                                                          : tr("Cancelled."));
+                                                          : tr("Canceled."));
                 mPreviewProgress.finish(!ok && error.isEmpty() ? Sdk::ProgressOutcome::Cancelled
                                                                : Sdk::ProgressOutcome::Failed,
                                         mStatus->text());
                 return;
             }
             if (cache && !cacheDirectory().isEmpty()) {
-                mPreviewProgress.update(-1, tr("Saving catalogue cache"));
+                mPreviewProgress.update(-1, tr("Saving catalog cache"));
                 if (!guard || !mHostLifetime || generation != mGeneration) return;
                 const auto directory = cacheDirectory();
                 QDir().mkpath(directory);
@@ -1579,7 +1579,7 @@ void PreviewPanel::parse(const QByteArray &bytes, bool cache)
                     mProvenance["path"] = QDir(directory).filePath(name);
                 } else
                     mHost->console()->append(
-                        "warning", tr("Could not save the catalogue cache in %1").arg(directory));
+                        "warning", tr("Could not save the catalog cache in %1").arg(directory));
             }
             if (guard && mHostLifetime && generation == mGeneration)
                 apply(result->items, result->more);
@@ -1645,7 +1645,7 @@ void PreviewPanel::apply(const QList<Item> &items, bool more)
             .arg(items.size())
             .arg(
                 more
-                    ? tr(" More catalogue results are available; narrow the area or raise the preview limit.")
+                    ? tr(" More catalog results are available; narrow the area or raise the preview limit.")
                     : QString{}));
     if (self && generation == mGeneration)
         filterResults();
@@ -1654,7 +1654,7 @@ void PreviewPanel::apply(const QList<Item> &items, bool more)
     if (self && generation == mGeneration)
         setBusy(mBusy);
     if (self && generation == mGeneration) {
-        mPreviewProgress.addResult({Sdk::ToolResultKind::Value, tr("Catalogue records"),
+        mPreviewProgress.addResult({Sdk::ToolResultKind::Value, tr("Catalog records"),
                                    QString::number(items.size())});
         if (!self || generation != mGeneration)
             return;
@@ -2014,7 +2014,7 @@ bool PreviewPanel::importObservations(const PayloadResult &result)
             self->mImportCancelRequested = false;
             self->setBusy(false);
             if (cancelled) {
-                const auto message = tr("Layer import cancelled. Downloaded observation files were retained.");
+                const auto message = tr("Layer import canceled. Downloaded observation files were retained.");
                 self->mStatus->setText(message);
                 if (!imported.packagePath.isEmpty() && QFileInfo::exists(imported.packagePath))
                     self->addDownloadResult({Sdk::ToolResultKind::File, tr("Retained native dataset"),
@@ -2034,7 +2034,7 @@ bool PreviewPanel::importObservations(const PayloadResult &result)
             else
                 self->mStatus->setText(
                     tr("Observations saved, not added: %1\nFiles: %2")
-                        .arg(imported.cancelled ? tr("Import cancelled.") : imported.error,
+                        .arg(imported.cancelled ? tr("Import canceled.") : imported.error,
                              folder));
             self->mImportProgress.finish(imported.cancelled ? Sdk::ProgressOutcome::Cancelled
                                          : imported.layerId.isEmpty() ? Sdk::ProgressOutcome::Failed
@@ -2121,7 +2121,7 @@ void PreviewPanel::downloadTo(const QString &directory)
             return;
         if (generation != mGeneration) {
             if (!id.isNull())
-                mToolRuns->finishToolRun(id, Sdk::ToolRunOutcome::Cancelled, tr("Cancelled while starting."));
+                mToolRuns->finishToolRun(id, Sdk::ToolRunOutcome::Cancelled, tr("Canceled while starting."));
             return;
         }
         mDownloadRun = id;
@@ -2153,7 +2153,7 @@ void PreviewPanel::exportSelection()
     const QPointer<PreviewPanel> self(this);
     const auto generation = mGeneration;
     OperationProgress progress(mHost, this);
-    progress.begin(tr("Save selected catalogue features"));
+    progress.begin(tr("Save selected catalog features"));
     if (!self || !mHostLifetime || generation != mGeneration) return;
     progress.update(-1, tr("Writing reviewed features"));
     if (!self || !mHostLifetime || generation != mGeneration) return;

@@ -29,9 +29,9 @@ public:
         : mHost(host), mLifetime(host ? host->lifetime() : nullptr), mContext(context)
     {
     }
-    /** @brief Finish any still-active task as cancelled before releasing its owning state. */
+    /** @brief Finish any still-active task as canceled before releasing its owning state. */
     ~OperationProgress() { finish(Sdk::ProgressOutcome::Cancelled, QObject::tr("Operation closed.")); }
-    /** @brief Begin a fresh task, cancelling any superseded task first.
+    /** @brief Begin a fresh task, canceling any superseded task first.
      * @param[in] title User-facing operation caption. */
     void begin(const QString &title)
     {
@@ -67,7 +67,7 @@ public:
                     mId = id;
                 else if (!id.isNull())
                     service->finishProgress(id, Sdk::ProgressOutcome::Cancelled,
-                                            QObject::tr("Cancelled while starting."));
+                                            QObject::tr("Canceled while starting."));
             }
         }
     }

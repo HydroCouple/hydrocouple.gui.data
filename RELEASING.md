@@ -13,7 +13,7 @@ Source publication does not establish a release, DOI or signing automation.
    installed SDK package and normal project dependency prefixes. Publish any
    required GUI SDK changes before expecting this repository's CI to pass.
 3. Build the plugin and run `ctest --test-dir build --output-on-failure` with
-   offline catalogue fixtures. Exercise it inside the matching GUI on every
+   offline catalog fixtures. Exercise it inside the matching GUI on every
    supported operating system, including preview invalidation, holes/parts,
    selection/export, cancellation, offline policy, and clean shutdown.
 4. Run `cd docs` and `doxygen Doxyfile`; verify zero warnings, navigation,
@@ -36,7 +36,7 @@ Source publication does not establish a release, DOI or signing automation.
 ## Repository workflows
 
 The included workflows validate documentation, build the installed-SDK consumer
-and offline catalogue/preview lifecycle tests on Linux, and provide CodeQL/Scorecard
+and offline catalog/preview lifecycle tests on Linux, and provide CodeQL/Scorecard
 scaffolding. Workflow files do not establish a passing GitHub run: check Actions
 results for the published revision. These workflows do not configure branch
 protection, a CLA bot, a Pages deployment or a release.

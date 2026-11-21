@@ -10,7 +10,7 @@ not change its GUI registration or installed package identity.
 
 This plugin previews USGS monitoring locations and 3DEP elevation products in
 the current viewport or an exact loaded polygon. It provides temporary labeled
-gage features, catalogue search and optional attribute inspection, then downloads
+gage features, catalog search and optional attribute inspection, then downloads
 selected observations for an inclusive date range or selected elevation tiles.
 USGS output includes observation CSV, raw response pages and provenance; DEM
 output includes original GeoTIFFs and a mosaic cropped/masked to the reviewed
@@ -32,7 +32,7 @@ The [rainfall method reference](docs/rainfall-methods.md) lists the fourteen
 qualified choices and their published numerical definitions.
 
 **Clear preview** removes the temporary site layer or elevation footprints and
-catalogue rows, including a preview still being fetched. Saved downloads and
+catalog rows, including a preview still being fetched. Saved downloads and
 imported layers remain available. Preview, download and import stages use the
 GUI's shared status bar and native **Logs** panel. Each tool's **Results** and
 **Messages** show its execution records, and the toolbox's **History** tab shows
@@ -78,7 +78,7 @@ monitoring-gage and elevation/raster icons follow the GUI's light/dark palette a
 remain visible in command menus. See [the guide](docs/guide.md).
 After **Preview**, **USGS gages (preview)** or **DEM tiles (preview)** provides the
 usual map-layer attribute table, query, selection and styling controls. Select a
-Data catalogue row to inspect every saved property, or use the Data attribute
+Data catalog row to inspect every saved property, or use the Data attribute
 filter to narrow the records supplied to the map. Selection is shared: the map
 **Select** tool and the layer's attribute table select Data rows, and Data rows
 select the map features. The advanced **Save selected sites/footprints as a map
@@ -88,7 +88,7 @@ native query and styling.
 The preview is omitted from project saves; an explicit feature export is persistent.
 The area is frozen at Preview: panning, zooming or resizing the map afterwards
 keeps the previewed rows, Download and feature export; Preview again to search the
-new view. Attributes describe the recorded catalogue response. The download
+new view. Attributes describe the recorded catalog response. The download
 controls choose the actual observation period and measurement; the dates are
 limited to the selected sites' published record. An empty response does not imply
 zero flow.

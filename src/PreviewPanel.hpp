@@ -1,6 +1,6 @@
 /**
  * @file PreviewPanel.hpp
- * @brief Compact area, catalogue review and observation/raster download dock.
+ * @brief Compact area, catalog review and observation/raster download dock.
  * @details Area and result identities are frozen together. Relevant model/view/layer changes
  * invalidate the review before another export or download. Network requests use the host policy client;
  * copied geometry/response parsing runs in cancellable host jobs. The host owns this widget.
@@ -52,20 +52,20 @@ public:
     explicit PreviewPanel(Sdk::ExtensionHost *host, QWidget *parent = nullptr);
     /** @brief Construct a fixed-provider tool with independent preview/run ownership.
      * @param[in] host Borrowed initialized SDK 1.11 host.
-     * @param[in] source Fixed catalogue provider for this tool.
+     * @param[in] source Fixed catalog provider for this tool.
      * @param[in] toolId Registered local tool identity.
      * @param[in] parent Optional widget owner. */
     PreviewPanel(Sdk::ExtensionHost *host, Source source, QString toolId,
                  QWidget *parent = nullptr);
     /** @brief Cancel pending requests/jobs and remove this plugin's transient overlay. */
     ~PreviewPanel() override;
-    /** @brief Select a catalogue adapter from a ribbon command.
+    /** @brief Select a catalog adapter from a ribbon command.
      * @param[in] source Monitoring locations or elevation footprints. */
     void setSource(Source source);
     /** @brief Cancel outstanding previews, payload transfers and jobs without publishing partial data files. */
     void cancel();
 public slots:
-    /** @brief Clear only disposable catalogue graphics and rows, cancelling any pending preview.
+    /** @brief Clear only disposable catalog graphics and rows, canceling any pending preview.
      * @note Saved downloads, exported feature layers, native time-series layers and rasters remain.
      * Refused during an accepted payload transfer or native import; Cancel controls those operations. */
     void clearPreview();
@@ -103,7 +103,7 @@ private:
     void refreshFeatures();
     /** @brief Cancel pending work and discard all review authority.
      * @param[in] message Optional user-facing explanation.
-     * @param[in] retainDisplay Keep an adopted catalogue for inspection, without export authority. */
+     * @param[in] retainDisplay Keep an adopted catalog for inspection, without export authority. */
     void invalidate(const QString &message = {}, bool retainDisplay = false);
     /** @brief Capture a coherent current source stamp without granting historical authority.
      * An adopted viewport review keeps the area frozen at Preview; only a new
@@ -135,7 +135,7 @@ private:
      * @return False when no coherent area/query can be captured. */
     bool beginPreview();
     /** @brief Request metadata only while the frozen review still matches its native source.
-     * @param[in] url Policy-controlled HTTPS catalogue endpoint.
+     * @param[in] url Policy-controlled HTTPS catalog endpoint.
      * @param[in] attempt Bounded retry index.
      * @param[in] redirects Bounded redirect count. */
     void request(const QUrl &url, int attempt = 0, int redirects = 0);
@@ -145,7 +145,7 @@ private:
     void parse(const QByteArray &bytes, bool cache);
     /** @brief Publish complete results only after revalidating the native source.
      * @param[in] items Complete exact-area filtered records.
-     * @param[in] more True when the server advertises additional catalogue records. */
+     * @param[in] more True when the server advertises additional catalog records. */
     void apply(const QList<Item> &items, bool more);
     /** @brief Refresh transient geometry and write eligibility, awaiting qualified native revisions.
      * Read-only selection waits when the unchanged source has an undelivered revision;
@@ -154,11 +154,11 @@ private:
     void updateOverlay();
     /** @brief Apply the local saved-property predicate without changing the service query. */
     void filterResults();
-    /** @brief Show every saved property of the current visible catalogue location. */
+    /** @brief Show every saved property of the current visible catalog location. */
     void updateAttributes();
     /** @brief Refresh visible, total and visible-selected counts. */
     void updateCounts();
-    /** @brief Select the catalogue rows of the native preview layer's selected features.
+    /** @brief Select the catalog rows of the native preview layer's selected features.
      * @note Map select tool and native attribute-table changes arrive as LayerSelectionChanged. */
     void pullNativeSelection();
     /** @brief Replace the native preview layer's selection with the selected visible rows.
@@ -183,11 +183,11 @@ private:
     void updateControls();
     /** @brief Open cached raw metadata matching the exact current area/query. */
     void useCache();
-    /** @brief Copy selected catalogue records independently of table sorting.
+    /** @brief Copy selected catalog records independently of table sorting.
      * @return Owning selected records. */
     QList<Item> selectedItems() const;
     /** @brief Resolve reviewable project-local raw response storage.
-     * @return Absolute catalogue directory, or empty before the model is saved. */
+     * @return Absolute catalog directory, or empty before the model is saved. */
     QString cacheDirectory() const;
     /** @brief Identify an exact query/geometry cache entry.
      * @return Stable SHA-256 hexadecimal key. */
@@ -237,7 +237,7 @@ private:
     Sdk::IToolPreviews *mToolPreviews = nullptr; ///< Borrowed owner-scoped preview service.
     Sdk::IToolRuns *mToolRuns = nullptr; ///< Borrowed owner-scoped execution service.
     QUuid mDownloadRun; ///< Parent spanning payload and native import stages.
-    bool mImportCancelRequested = false; ///< Parent waits for the cancelled import callback.
+    bool mImportCancelRequested = false; ///< Parent waits for the canceled import callback.
     OperationProgress mPreviewProgress; ///< Enclosing metadata request/cache/parse progress.
     OperationProgress mImportProgress; ///< Native publication progress independent of downloaded files.
     Sdk::ExtensionHost *mHost;       ///< Borrowed host; use only while mHostLifetime survives.
@@ -268,7 +268,7 @@ private:
     bool mAwaitingDisplayRevision =
         false; ///< A native preview write awaits detailed source evidence before export.
     ReviewContext mReview;    ///< Frozen review authority; never synthesized from callback row IDs.
-    QComboBox *mSource;       ///< Catalogue provider selector.
+    QComboBox *mSource;       ///< Catalog provider selector.
     QComboBox *mAreaMode;     ///< Viewport or loaded-boundary mode.
     QComboBox *mLayers;       ///< Native IDs plus unambiguous runtime attachment item data.
     QComboBox *mFeatures;     ///< Source FIDs for the first 5000 eligible boundary choices.
@@ -276,10 +276,10 @@ private:
     QCheckBox *mSelectedOnly; ///< Restrict boundary choices to selected native features.
     QLabel *mStatus;          ///< Current plain-text progress/refusal explanation.
     QPushButton *mPreview;    ///< Explicit metadata request action.
-    QPushButton *mClear; ///< Explicit disposal of preview-only graphics and catalogue selection.
+    QPushButton *mClear; ///< Explicit disposal of preview-only graphics and catalog selection.
     QPushButton *mCancel;     ///< Pending request/job cancellation action.
     QPushButton *mCache;      ///< Exact matching cached-response action.
-    QPushButton *mRecorded;   ///< Explicit saved-catalogue action.
+    QPushButton *mRecorded;   ///< Explicit saved-catalog action.
     QPushButton *mExport;     ///< Frozen selected-record GIS export action.
     QPushButton *mDownload;   ///< Primary source-specific payload download action.
     PayloadDownload *mPayload = nullptr; ///< Owned cancellable payload transfer controller.
@@ -294,13 +294,13 @@ private:
     QTimer *mPeriodTimer;       ///< Debounces record lookups after selection/measurement edits.
     QPointer<QNetworkReply> mPeriodReply; ///< Active record-period metadata reply.
     quint64 mPeriodGeneration = 0;        ///< Discards late record pages after another edit.
-    QTableView *mTable;         ///< Catalogue selection/sorting view.
-    QStandardItemModel *mModel; ///< Complete currently reviewed catalogue records.
+    QTableView *mTable;         ///< Catalog selection/sorting view.
+    QStandardItemModel *mModel; ///< Complete currently reviewed catalog records.
     CatalogueFilter *mFilter;   ///< Local saved-property predicate over stable source rows.
     QComboBox *mFilterField;    ///< All values or one exact saved property name.
     QComboBox *mFilterOperator; ///< Literal, numeric or presence comparison.
     QLineEdit *mFilterText;     ///< Plain comparison text; never a regular expression.
-    QLabel *mCounts;            ///< Visible/total/visible-selected catalogue counts.
+    QLabel *mCounts;            ///< Visible/total/visible-selected catalog counts.
     QLabel *mAttributeTitle;    ///< Current location identity, or selection guidance.
     QTableView *mAttributes;    ///< Read-only complete saved-property inspection.
     QStandardItemModel *mAttributeModel; ///< Plain values, including nested JSON and explicit null.
@@ -313,7 +313,7 @@ private:
     QUrl mQuery;                         ///< Frozen intended metadata query.
     quint64 mGeneration = 0;  ///< Plugin work generation; increments on cancellation/invalidation.
     bool mValid = false;      ///< Complete results match the retained review authority.
-    bool mHasDisplay = false; ///< An adopted catalogue may outlive current export authority.
+    bool mHasDisplay = false; ///< An adopted catalog may outlive current export authority.
     bool mFiltering = false; ///< Suppress intermediate selection publications during proxy changes.
     bool mSyncingSelection = false; ///< Applying native preview selection to rows; do not echo it.
     bool mBusy = false;      ///< Preview request/parsing or a payload transfer is pending.

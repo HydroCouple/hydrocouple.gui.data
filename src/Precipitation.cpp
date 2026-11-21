@@ -2,7 +2,7 @@
  * @file Precipitation.cpp
  * @brief Safe live NOAA response decoding and conservative synthetic rainfall numerics.
  * @details The PFDS 19-by-10 point-product schema is qualified against NOAA's
- * public point-query client. Source numbers are converted to millimetre depths.
+ * public point-query client. Source numbers are converted to millimeter depths.
  * All parsing and generation is in memory; no file or network operations occur here.
  * @author Caleb Buahin <caleb.buahin@gmail.com>
  * @copyright Copyright (c) 2026 Caleb Buahin. All rights reserved.

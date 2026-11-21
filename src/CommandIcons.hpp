@@ -1,6 +1,6 @@
 /**
  * @file CommandIcons.hpp
- * @brief Self-contained, palette-aware icons for the Data catalogue commands.
+ * @brief Self-contained, palette-aware icons for the Data catalog commands.
  * @details SVG glyphs are rendered into ordinary Qt pixmap icons. No icon engine
  * implemented by the plugin escapes into host-owned actions or ribbon widgets.
  * @author Caleb Buahin <caleb.buahin@gmail.com>

@@ -295,9 +295,9 @@ StormWorkspace::StormWorkspace(Sdk::ExtensionHost *host, QObject *parent)
     });
     connect(mClient, &NoaaClient::cancelled, this, [this] {
         const QPointer<StormWorkspace> guard(this);
-        finish(Sdk::ProgressOutcome::Cancelled, tr("NOAA request cancelled."));
+        finish(Sdk::ProgressOutcome::Cancelled, tr("NOAA request canceled."));
         if (guard)
-            emit message(tr("NOAA request cancelled; any preceding result keeps its original identity."));
+            emit message(tr("NOAA request canceled; any preceding result keeps its original identity."));
     });
     connect(mClient, &NoaaClient::busyChanged, this, [this] { emit busyChanged(); });
     connect(mClient, &NoaaClient::progress, this, [this](const QString &stage) {
@@ -423,7 +423,7 @@ void StormWorkspace::cancel()
     if (mClient)
         mClient->cancel();
     if (guard && mOperation)
-        finish(Sdk::ProgressOutcome::Cancelled, tr("NOAA request cancelled."));
+        finish(Sdk::ProgressOutcome::Cancelled, tr("NOAA request canceled."));
 }
 void StormWorkspace::clear()
 {

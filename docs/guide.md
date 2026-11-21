@@ -35,7 +35,7 @@ response and comparison candidates.
 
 Fetch and evaluation create no NOAA files, disk cache, persistent layer or model
 changes. Clear releases accepted response data and comparison candidates. A late
-or cancelled request cannot restore a cleared response. A failed new request
+or canceled request cannot restore a cleared response. A failed new request
 never relabels an older response as current. Offline policy prevents a live fetch;
 there is no NOAA disk-cache fallback.
 
@@ -67,14 +67,14 @@ ribbon scale. They are generic workflow symbols, rather than agency logos.
    lists loaded feature layers and their feature IDs/names. The checkbox limits
    the list to selected boundary features. Up to 5000 boundary choices are shown.
 2. Choose the elevation product when previewing terrain.
-3. Select **Preview** to request catalogue metadata. The request uses the area's
+3. Select **Preview** to request catalog metadata. The request uses the area's
    envelope; results are then intersected with the actual polygon, preserving
    holes and multiple parts. No terrain payload is downloaded by a preview.
 4. Monitoring locations appear in a temporary **USGS gages (preview)** feature
-   layer, as dots with their catalogue names beside them.
+   layer, as dots with their catalog names beside them.
    All results matching the local filter stay visible when table rows are selected.
    Source IDs remain stable when sorting.
-5. Select the catalogue rows to download. The small search box filters the returned
+5. Select the catalog rows to download. The small search box filters the returned
    sites or tiles. Open **Details and advanced options** when you need property-specific
    comparisons, the complete saved-attribute table, cached responses or metadata export.
 6. For USGS, choose the measurement, daily or continuous values, and the inclusive
@@ -86,7 +86,7 @@ ribbon scale. They are generic workflow symbols, rather than agency logos.
    The completed derived DEM is added to the original ready model when it remains current.
 
 Choose **Clear preview**, beside **Preview**, to remove elevation footprints or
-the temporary USGS site layer and clear the catalogue rows and details. It can
+the temporary USGS site layer and clear the catalog rows and details. It can
 also stop a preview that is still fetching or parsing: a late response cannot
 restore the cleared graphics. It does not delete saved downloads, imported Time
 Series collections or loaded rasters. The control is disabled while a payload
@@ -95,7 +95,7 @@ before clearing the preview.
 
 **Save selected sites/footprints as a map layer** under the advanced options is a
 separate metadata export. It writes GeoJSON under the project's
-`data/external/preview-layers/`, retaining the reviewed area, intended catalogue
+`data/external/preview-layers/`, retaining the reviewed area, intended catalog
 query, actual response origin and original properties. It does not download observations
 or elevation pixels. Only selected rows still visible in the filter are used by
 metadata exports and payload downloads.
@@ -118,14 +118,14 @@ use the layer's ordinary controls to open its attribute table, query or select
 monitoring locations or tiles, and change its point, polygon or label styling. It is temporary and is omitted
 from project saves. Closing the model or clearing the Data preview removes it. Explicitly
 save features when a persistent project layer is needed; previewing still fetches
-catalogue metadata only.
+catalog metadata only.
 
 Selection is shared between the preview layer and the Data dock. Picking sites
 or tiles with the map **Select** tool, a rubber band or the layer's attribute
 table selects the matching Data rows; selecting Data rows selects them on the map
 and in the attribute table. An empty-space **Select** click clears both. The
 advanced **Save selected sites as a map layer** action saves the selected, visible
-Data catalogue rows. A native query may further restrict what the map shows
+Data catalog rows. A native query may further restrict what the map shows
 without narrowing the Data table. Sorting Data rows preserves the native preview's
 query and styling when the displayed population is unchanged. Changing the
 Data-filtered population replaces the preview, resets its native query and
@@ -148,7 +148,7 @@ results; **Clear filters** restores the complete tool tree.
 
 Both Data tools have **Download** and **USGS** tags. The observation tool also has
 **Streamgages** and **Time series**, while elevation has **Elevation** and **Raster**.
-These tool filters choose a workflow. The catalogue filters inside each workflow
+These tool filters choose a workflow. The catalog filters inside each workflow
 choose returned locations or footprints for preview and download.
 
 ## Inspecting and filtering saved attributes
@@ -168,7 +168,7 @@ follows the current table location and clears when that location is filtered out
 
 Nested arrays and objects are shown as JSON and can be searched as plain text.
 Text is not interpreted as a regular expression or executable expression. Filters
-operate only on the already returned, exact-area catalogue records: they neither
+operate only on the already returned, exact-area catalog records: they neither
 fetch additional locations nor change the reviewed query. Filtering is also
 available on a retained viewport preview that lost its authority, for example to a
 pending model change, but cannot restore its permission to export. A fresh preview
@@ -202,7 +202,7 @@ Successful nonempty downloads also write `timeseries-import.json`. Its versioned
 source-neutral column mappings retain each source series/statistic, the reviewed
 station geometry and full station attributes. The GUI imports the complete
 collection into `series.gpkg` and automatically adds a persistent **Time Series**
-layer. The import is cancellable; raw CSV/JSON files remain available if cancelled.
+layer. The import is cancellable; raw CSV/JSON files remain available if canceled.
 A failed or partial transfer creates no automatic collection. Empty periods create
 no empty layer; all-null series remain visible with their missing samples.
 
@@ -227,7 +227,7 @@ the transfer result identifies any already completed files.
 
 ## Shared progress and activity messages
 
-Preview requests, cached or saved catalogue review, observation/raster downloads,
+Preview requests, cached or saved catalog review, observation/raster downloads,
 and native collection import use the GUI's shared status bar. An unknown response
 size appears as a busy indicator; measured work uses a percentage and stage
 message. A running simulation or project-opening operation has priority in that
@@ -239,7 +239,7 @@ Open the application's **Logs** panel for stage changes, clear/export actions an
 terminal success, failure or cancellation. Messages identify the Data extension
 and are also retained in its **Output** tab. A saved download is distinct from
 successful map publication: **Saved, not added** identifies retained assets when
-the original model is no longer available for import. Cancelling or clearing one
+the original model is no longer available for import. Canceling or clearing one
 operation does not erase another operation's status. Use the Data dock's
 **Cancel** control for pending Data work.
 
@@ -251,7 +251,7 @@ Each entry shows its action, start timestamp, end timestamp after settlement,
 elapsed time, current stage or outcome, and reviewed input summary. The parent
 Download entry spans network transfer, processing and native layer import.
 
-Results include catalogue counts, temporary preview layers, completed observation
+Results include catalog counts, temporary preview layers, completed observation
 and raster files, manifests, and successfully attached native layers. Select a
 layer result to show it in Layers while that exact attachment is available.
 Select a completed file to reveal it in its folder. A cleared preview, detached
@@ -261,7 +261,7 @@ model could not accept a new layer.
 
 Messages have timestamps and severities and are also sent to the ordinary plugin
 Output and application Message Logs. Each run has its own cancellation control;
-cancelling one download leaves the other tool's work running. A cancellation
+canceling one download leaves the other tool's work running. A cancellation
 request awaits the active stage's settlement, including native import.
 
 History stays in memory for the current application session, retaining up to 100
@@ -297,11 +297,11 @@ between them never transfers a review. Focusing a utility document keeps the
 existing model context. Closing, failed loading or replacing that context stops
 pending work and clears its review.
 
-Returning from a utility tab preserves the same model's catalogue selection and
+Returning from a utility tab preserves the same model's catalog selection and
 download controls. Viewport notifications (pan, zoom, dock or ribbon resizes, canvas
 CRS) never replace the preview layer, cancel work or revoke a review in either area
 mode: the reviewed area is the one frozen at Preview.
-Selecting catalogue rows while an unchanged
+Selecting catalog rows while an unchanged
 source has a queued revision temporarily disables write actions; qualified
 notification delivery restores them. A relevant source change still clears the
 review, even if its current geometry happens to match the earlier snapshot.
@@ -348,25 +348,25 @@ to model gages or inflows remains an explicit **Use in model…** operation. Des
 storms are a later package.
 
 Network access follows the GUI's HTTPS/offline policy. **Cancel** stops requests,
-scheduled retries and parsing jobs. Catalogue responses are bounded to 20 MiB;
+scheduled retries and parsing jobs. Catalog responses are bounded to 20 MiB;
 preferences set a preview limit of 1–5000 records. A notice identifies further
 server results instead of treating the first page as a complete national inventory.
 
 Successful raw responses and request provenance remain under
 `data/external/catalogues/`. **Use cached preview** requires the same source,
-request and exact area, and works while offline. **Open saved catalogue…** reviews
+request and exact area, and works while offline. **Open saved catalog…** reviews
 an explicitly selected recorded JSON response against the current area without
 network access. Exports identify saved/cache inputs by path and preserve recorded request
 metadata when available; an intended query is not represented as a fetched response.
 Save the model in a project folder before caching or exporting.
 
-TNM coverage rectangles describe catalogue extents; they do not promise valid
+TNM coverage rectangles describe catalog extents; they do not promise valid
 elevation pixels everywhere within the rectangle. Areas crossing the date line
 are refused in this revision so a preview cannot silently widen into a global query.
 
 The live contract is based on the official
 [USGS OGC API](https://api.waterdata.usgs.gov/docs/ogcapi/) and
-[TNM catalogue](https://tnmaccess.nationalmap.gov/api/v1/datasets).
+[TNM catalog](https://tnmaccess.nationalmap.gov/api/v1/datasets).
 
 @par License
 OpenSWMM Data Sources uses GNU GPL version 3 or later (`GPL-3.0-or-later`),
