@@ -1315,7 +1315,9 @@ void PreviewPanel::request(const QUrl &url, int attempt, int redirects)
     if (!validateReview() || generation != mGeneration)
         return;
     QNetworkRequest networkRequest(url);
-    networkRequest.setTransferTimeout(30000);
+    // Outwait the National Map's 29-second gateway limit: its 504 is retried, while an expired
+    // transfer timeout aborts the reply (OperationCanceledError), which is final.
+    networkRequest.setTransferTimeout(60000);
     networkRequest.setRawHeader("Accept", "application/json");
     networkRequest.setRawHeader("User-Agent", "OpenSWMM-Data/0.1");
     const QPointer<PreviewPanel> self(this);

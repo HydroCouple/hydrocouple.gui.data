@@ -350,7 +350,8 @@ storms are a later package.
 Network access follows the GUI's HTTPS/offline policy. Temporary service failures
 (HTTP 429, 500, 502, 503 or 504, or a network timeout) are retried up to three times
 after a short wait. The National Map catalogue answers 504 when a search takes longer
-than 29 seconds, so a slow DEM preview may retry before it completes. **Cancel** stops requests,
+than 29 seconds, so a slow DEM preview may retry before it completes. A preview waits
+up to 60 seconds for each catalog response. **Cancel** stops requests,
 scheduled retries and parsing jobs. Catalog responses are bounded to 20 MiB;
 preferences set a preview limit of 1–5000 records. A notice identifies further
 server results instead of treating the first page as a complete national inventory.

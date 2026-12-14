@@ -8,6 +8,7 @@ version, not evidence of a release tag.
 ## [Unreleased]
 
 - Retry DEM and USGS previews and downloads after HTTP 500, 502 and 504 responses and network timeouts, as well as 429 and 503. The National Map catalogue returns 504 when a search exceeds its 29-second gateway limit, which previously failed the preview on the first attempt.
+- Wait up to 60 seconds, instead of 30, for a catalog preview response, so a search slower than the National Map's 29-second gateway limit ends in a retried 504 rather than an unretried "Operation canceled".
 - Add live NOAA Atlas 14 frequency evaluation and a Design Storm Builder with in-memory comparison curves and explicit model series/gage application; NOAA responses and candidates are not cached or saved locally.
 - Require GUI SDK 1.12 for verified native rainfall units and authored gage metadata; compact applied storm provenance participates in model undo/redo.
 - Require GUI SDK 1.11 and expose USGS and elevation as independent tagged Analysis Toolbox tools, with separate previews, dockable panels, timestamped run history, results and cancellation.

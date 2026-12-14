@@ -1220,6 +1220,15 @@ private slots:
         QVERIFY(f.rows() > 0);
         QCOMPARE(f.host.activeProgress(), 0);
     }
+    /** @brief The catalogue request outwaits TNM's 29-second gateway limit with margin, so a slow
+     * search ends as a retried 504, not as Qt's transfer-timeout abort, which is never retried. */
+    void catalogueWaitsPastGatewayLimit()
+    {
+        Fixture f;
+        f.control<QPushButton>("dataPreview")->click();
+        QVERIFY(f.host.policy.reply);
+        QVERIFY(f.host.policy.reply->request().transferTimeout() >= 60000);
+    }
     /** @brief Synchronous shared-log publication may destroy the panel at start or during byte updates. */
     void progressPublicationMayClosePanel()
     {
