@@ -170,6 +170,17 @@ public:
         emit errorOccurred(QNetworkReply::ServiceUnavailableError);
         emit finished();
     }
+    /** @brief Finish with an HTTP failure status, as a gateway does, without a usable body. */
+    void respond(int status)
+    {
+        if (isFinished())
+            return;
+        setAttribute(QNetworkRequest::HttpStatusCodeAttribute, status);
+        setError(QNetworkReply::UnknownServerError, QStringLiteral("HTTP %1").arg(status));
+        setFinished(true);
+        emit errorOccurred(QNetworkReply::UnknownServerError);
+        emit finished();
+    }
     /** @brief Cooperatively settle an aborted response without further completion delivery. */
     void abort() override
     {
@@ -1193,6 +1204,21 @@ private slots:
         QCOMPARE(f.host.activeProgress(), 0);
         QVERIFY(f.host.events.join('\n').contains("Save selected catalog features"));
         for (const auto &task : f.host.tasks) QCOMPARE(task.outcome, ProgressOutcome::Succeeded);
+    }
+    /** @brief A catalogue 504 (TNM's 29-second gateway limit) is retried, then reviewed. */
+    void catalogueGatewayTimeoutRetries()
+    {
+        Fixture f;
+        f.control<QPushButton>("dataPreview")->click();
+        QVERIFY(f.host.policy.reply);
+        f.host.policy.reply->respond(504);
+        QTRY_COMPARE_WITH_TIMEOUT(f.host.policy.requestCount, 2, 4000);
+        QVERIFY(f.host.policy.reply);
+        f.host.policy.reply->complete();
+        QCOMPARE(f.host.jobs.size(), size_t(1));
+        f.host.jobs.back()->complete();
+        QVERIFY(f.rows() > 0);
+        QCOMPARE(f.host.activeProgress(), 0);
     }
     /** @brief Synchronous shared-log publication may destroy the panel at start or during byte updates. */
     void progressPublicationMayClosePanel()

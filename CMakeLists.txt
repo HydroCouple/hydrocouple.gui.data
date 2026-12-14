@@ -28,6 +28,7 @@ openswmmvis_add_extension(openswmm_data
     VENDOR "OpenSWMM" LICENSE "GPL-3.0-or-later"
     SOURCES src/Extension.cpp src/PreviewPanel.cpp src/PreviewPanel.hpp src/Catalog.cpp src/Catalog.hpp
             src/PayloadDownload.cpp src/PayloadDownload.hpp src/OperationProgress.hpp
+            src/NetworkRetry.hpp
             src/CatalogueFilter.cpp src/CatalogueFilter.hpp src/CommandIcons.cpp src/CommandIcons.hpp
             src/Precipitation.cpp src/Precipitation.hpp src/StandardStormCurves.hpp src/NoaaClient.cpp src/NoaaClient.hpp
             src/StormPanel.cpp src/StormPanel.hpp

@@ -628,6 +628,75 @@ private slots:
         QCOMPARE(host.networkClient.requests.size(), 2);
         QVERIFY(!contents(result.paths.first()).contains("busy"));
     }
+    /** @brief Retry server and gateway failures, including the catalogue's 29-second 504. */
+    void serverFailureRetry_data()
+    {
+        QTest::addColumn<int>("status");
+        QTest::newRow("500") << 500;
+        QTest::newRow("502") << 502;
+        QTest::newRow("504") << 504;
+    }
+    void serverFailureRetry()
+    {
+        QFETCH(int, status);
+        Host host;
+        host.networkClient.responses = {
+            {R"({"message": "Endpoint request timed out"})", status, {}, false, "1"},
+            {page({observation("2025-01-01")})}};
+        PayloadDownload download(&host);
+        QSignalSpy done(&download, &PayloadDownload::finished);
+        QVERIFY(download.start(observations(outputDirectory("server-retry"))));
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 4000);
+        const auto result = qvariant_cast<PayloadResult>(done.first().first());
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QCOMPARE(host.networkClient.requests.size(), 2);
+        QVERIFY(!contents(result.paths.first()).contains("Endpoint request timed out"));
+    }
+    /** @brief A tile answered with 504 is fetched again and the error body never becomes a tile. */
+    void terrainGatewayTimeoutRetry()
+    {
+        const auto directory = outputDirectory("terrain-retry");
+        const auto bytes = raster(directory, 5);
+        QVERIFY(!bytes.isEmpty());
+        Host host;
+        host.networkClient.responses = {
+            {R"({"message": "Endpoint request timed out"})", 504, {}, false, "1"}, {bytes}};
+        PayloadDownload download(&host);
+        QSignalSpy done(&download, &PayloadDownload::finished);
+        QVERIFY(download.start(terrain(directory)));
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 4000);
+        const auto result = qvariant_cast<PayloadResult>(done.first().first());
+        QVERIFY2(result.error.isEmpty(), qPrintable(result.error));
+        QCOMPARE(host.networkClient.requests.size(), 2);
+        QCOMPARE(result.rasterPaths.size(), 1);
+    }
+    /** @brief Stop after three retries and report the last HTTP status. */
+    void persistentGatewayTimeoutFails()
+    {
+        Host host;
+        const Response timeout{R"({"message": "Endpoint request timed out"})", 504, {}, false, "1"};
+        host.networkClient.responses = {timeout, timeout, timeout, timeout};
+        PayloadDownload download(&host);
+        QSignalSpy done(&download, &PayloadDownload::finished);
+        QVERIFY(download.start(observations(outputDirectory("retry-exhausted"))));
+        QTRY_COMPARE_WITH_TIMEOUT(done.size(), 1, 8000);
+        const auto result = qvariant_cast<PayloadResult>(done.first().first());
+        QVERIFY2(result.error.contains("HTTP 504"), qPrintable(result.error));
+        QCOMPARE(host.networkClient.requests.size(), 4);
+    }
+    /** @brief A client error is final and is not retried. */
+    void clientErrorIsNotRetried()
+    {
+        Host host;
+        host.networkClient.responses = {{"missing", 404}, {page({observation("2025-01-01")})}};
+        PayloadDownload download(&host);
+        QSignalSpy done(&download, &PayloadDownload::finished);
+        QVERIFY(download.start(observations(outputDirectory("no-retry"))));
+        QTRY_COMPARE(done.size(), 1);
+        const auto result = qvariant_cast<PayloadResult>(done.first().first());
+        QVERIFY(!result.error.isEmpty());
+        QCOMPARE(host.networkClient.requests.size(), 1);
+    }
     /** @brief Abort held network IO once and remove every uncommitted output. */
     void cancelledTransfer()
     {

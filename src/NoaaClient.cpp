@@ -8,6 +8,7 @@
  * @license GPL-3.0-or-later
  */
 #include "NoaaClient.hpp"
+#include "NetworkRetry.hpp"
 #include <sdk/ExtensionHost.hpp>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -270,9 +271,7 @@ void NoaaClient::request(const QUrl &url, quint64 generation, int attempt, int r
             request(url.resolved(redirect), generation, attempt, redirects + 1);
             return;
         }
-        const bool transient = status == 429 || status == 500 || status == 502 || status == 503 ||
-                               status == 504 || reply->error() == QNetworkReply::TimeoutError ||
-                               reply->error() == QNetworkReply::TemporaryNetworkFailureError;
+        const bool transient = isTransientFailure(status, reply->error());
         if (transient && attempt < maximumRetries) {
             bool numeric = false;
             const int header = reply->rawHeader("Retry-After").toInt(&numeric);

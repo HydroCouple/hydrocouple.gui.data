@@ -11,6 +11,7 @@
  */
 #include "PreviewPanel.hpp"
 #include "CatalogueFilter.hpp"
+#include "NetworkRetry.hpp"
 #include "PayloadDownload.hpp"
 #include <QCheckBox>
 #include <QComboBox>
@@ -1372,11 +1373,12 @@ void PreviewPanel::request(const QUrl &url, int attempt, int redirects)
                 request(url.resolved(redirected), attempt, redirects + 1);
                 return;
             }
-            if ((status == 429 || status == 503) && attempt < 3) {
+            if (isTransientFailure(status, reply->error()) && attempt < 3) {
                 bool ok = false;
                 int seconds = reply->rawHeader("Retry-After").toInt(&ok);
                 seconds = ok ? qBound(1, seconds, 60) : (1 << attempt);
-                mStatus->setText(tr("Service busy; retrying in %1 seconds…").arg(seconds));
+                mStatus->setText(
+                    tr("Service busy or timed out; retrying in %1 seconds…").arg(seconds));
                 mPreviewProgress.update(-1, tr("Service busy; waiting to retry"));
                 if (!self || !mHostLifetime || generation != mGeneration) return;
                 QTimer::singleShot(seconds * 1000, this,

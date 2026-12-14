@@ -10,6 +10,7 @@
  * @license GPL-3.0-or-later
  */
 #include "PayloadDownload.hpp"
+#include "NetworkRetry.hpp"
 #include "OperationProgress.hpp"
 #include <QDateTime>
 #include <QCryptographicHash>
@@ -570,7 +571,8 @@ public:
     }
     /** @brief Perform a policy-checked transfer with bounded manual redirect/retry handling.
      * @param[in] url HTTPS destination without embedded credentials; every page/redirect is rechecked.
-     * @param[in] attempt Retry index, limited to three retries for HTTP 429/503.
+     * @param[in] attempt Retry index, limited to three retries for temporary failures
+     * (isTransientFailure: HTTP 429/500/502/503/504 or a network timeout).
      * @param[in] redirects Followed redirect count, capped at five.
      * @note Uses the host manager with a 60-second transfer timeout. API key headers are
      * restricted to the exact USGS host. GDAL never opens a remote datasource. */
@@ -691,7 +693,8 @@ public:
                     fetch(url.resolved(location), attempt, redirects + 1);
                     return;
                 }
-                if ((status == 429 || status == 503) && attempt < 3) {
+                if (failure->isEmpty() && isTransientFailure(status, response->error()) &&
+                    attempt < 3) {
                     bool ok = false;
                     const int retry = response->rawHeader("Retry-After").toInt(&ok);
                     const int seconds = ok ? qBound(1, retry, 60) : (1 << attempt);
@@ -707,7 +710,8 @@ public:
                     const QPointer<PayloadDownload> guard(q);
                     emit q->progress(
                         double(itemIndex) / request.items.size(),
-                        QStringLiteral("Service busy; retrying in %1 seconds…").arg(seconds));
+                        QStringLiteral("Service busy or timed out; retrying in %1 seconds…")
+                            .arg(seconds));
                     if (!guard || !running || token != generation) return;
                     QTimer::singleShot(seconds * 1000, q, [this, token, url, attempt, redirects]() {
                         if (running && token == generation)
