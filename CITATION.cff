@@ -6,6 +6,7 @@ authors:
   - family-names: Buahin
     given-names: Caleb
 version: 0.1.0
+date-released: 2026-12-15
 license: GPL-3.0-or-later
 repository-code: https://github.com/HydroCouple/hydrocouple.gui.data
 url: https://github.com/HydroCouple/hydrocouple.gui.data

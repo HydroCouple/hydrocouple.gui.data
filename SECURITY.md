@@ -5,10 +5,10 @@ It applies to `openswmm.gui.data`, the native Data Sources extension for the GUI
 
 ## Supported Versions
 
-This repository is in initial development. Security fixes target the current
-working development version. No published release is recorded in
-[CHANGELOG.md](CHANGELOG.md). Support for a release line will be stated when it
-is published; experimental builds are not a long-term support commitment.
+This repository is in initial development; its first release is 0.1.0, recorded
+in [CHANGELOG.md](CHANGELOG.md). Security fixes target the current development
+version on `main`. Support for a release line will be stated separately;
+experimental builds are not a long-term support commitment.
 
 ## Reporting a Vulnerability
 

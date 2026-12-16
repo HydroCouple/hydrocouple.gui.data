@@ -1,11 +1,13 @@
 # Changelog
 
 User-visible changes are recorded here using the OpenSWMM repositories’
-conventional-commit and release-note conventions. This initial working tree has
-not been published as a release. Version `0.1.0` is the development package
-version, not evidence of a release tag.
+conventional-commit and release-note conventions.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-15
+
+First release, the version bundled with SWMMVis built from `swmm6_gui`.
 
 - Retry DEM and USGS previews and downloads after HTTP 500, 502 and 504 responses and network timeouts, as well as 429 and 503. The National Map catalogue returns 504 when a search exceeds its 29-second gateway limit, which previously failed the preview on the first attempt.
 - Wait up to 60 seconds, instead of 30, for a catalog preview response, so a search slower than the National Map's 29-second gateway limit ends in a retried 504 rather than an unretried "Operation canceled".
@@ -68,8 +70,16 @@ version, not evidence of a release tag.
 
 ### Scope
 
-Automatic assignment of downloaded observations to model objects and design-storm
-generation remain subsequent work packages. Downloaded native collections preserve
-original units and time representations and can be plotted immediately. Preparing
-and assigning observations as model inputs uses the GUI's explicit **Use in model**
-workflow.
+Automatic assignment of downloaded observations to model objects remains a
+subsequent work package. Downloaded native collections preserve original units and
+time representations and can be plotted immediately. Preparing and assigning
+observations as model inputs uses the GUI's explicit **Use in model** workflow.
+
+### Qualification
+
+Requires GUI SDK 1.12 or a compatible later 1.x API. Qualified on macOS (Apple
+silicon) in SWMMVis built from `swmm6_gui` with GUI SDK 1.13 and Qt 6.9.3: all
+seven offline tests pass, and DEM preview and download were exercised in the
+application. Linux CI builds the plugin against the GUI SDK and runs the offline
+tests. Windows and Linux acceptance inside the GUI, and qualification against a
+complete GUI and engine kit, have not been performed.

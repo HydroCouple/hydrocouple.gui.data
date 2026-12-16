@@ -124,6 +124,6 @@ Contribution and community guidance: [CONTRIBUTING](CONTRIBUTING.md),
 [Individual CLA](CLA.md); organizations also complete the [Corporate CLA](CCLA.md).
 The [signatory register](CLA-SIGNATORIES.md) records verified agreements, and
 [RELEASING](RELEASING.md) describes release checks. See [CHANGELOG](CHANGELOG.md)
-for the current unreleased scope. Publishing this source repository does not
-designate development package `0.1.0` as a release. Check the repository’s Actions
-results for the published revision; release qualification is recorded separately.
+for released and unreleased changes; `0.1.0`, tagged `v0.1.0`, is the first
+release. Check the repository’s Actions results for the published revision;
+release qualification is recorded in the changelog.

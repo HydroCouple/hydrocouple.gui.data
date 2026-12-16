@@ -1,6 +1,6 @@
 # Releasing openswmm.gui.data
 
-This repository is in initial development at version 0.1.0 and is hosted at
+This repository's first release is 0.1.0 (tag `v0.1.0`). It is hosted at
 [HydroCouple/hydrocouple.gui.data](https://github.com/HydroCouple/hydrocouple.gui.data).
 Source publication does not establish a release, DOI or signing automation.
 
