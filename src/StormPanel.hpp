@@ -167,6 +167,8 @@ private:
     void refreshTarget();
     /** @brief Synchronize enabled state without changing model/source content. */
     void controls();
+    /** @brief Offer a new scenario only while the target project keeps history. */
+    void refreshScenarioOptions();
     /** @brief Copy the visible public query.
      * @return Owning request, not network acceptance. */
     FrequencyQuery query() const;
@@ -214,6 +216,11 @@ private:
     QCheckBox *mResetFactor = nullptr; ///< Explicit choice to avoid an existing gage scaling the storm.
     QCheckBox *mPlaceGage = nullptr; ///< Optional georeferenced placement; otherwise a gage is unlocated.
     QLabel *mTargetCaption = nullptr; ///< Exact current model and engine rainfall units.
+    QWidget *mScenarioOptions = nullptr; ///< Shown only when the project keeps history.
+    QCheckBox *mNewScenario = nullptr; ///< Apply in a new scenario, committed as one revision.
+    QLineEdit *mScenarioName = nullptr; ///< Name of the new scenario.
+    QString mScenario; ///< Scenario created for the apply in progress, empty otherwise.
+    bool mScenarioPending = false; ///< A scenario is being created for the apply.
     QList<StormSeries> mCandidates; ///< Up to eight generated overlays, no response serialization.
     QList<QDateTime> mStarts; ///< Explicit wall-clock start of each candidate.
     QList<QJsonObject> mProvenance; ///< Compact accepted source/method values per candidate.

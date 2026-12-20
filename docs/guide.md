@@ -32,6 +32,13 @@ response and comparison candidates.
    converts to the engine's verified rainfall units and creates/binds the series
    in one undoable edit, with compact source/method metadata. Existing time-series
    names are refused, so a new evaluation cannot silently replace forcing.
+6. When the project keeps history (it has a first revision), the target controls
+   also offer **Apply in a new scenario**, checked, with a scenario name such as
+   "Design storm, 100-year, 24 h". Apply then creates that scenario at the
+   current revision, switches to it, applies the storm there and commits it as
+   one revision whose message names the design storm builder. The model is not
+   reloaded. With uncommitted changes nothing changes and the tool asks you to
+   commit or park them first. Clear the option to edit the working copy instead.
 
 Fetch and evaluation create no NOAA files, disk cache, persistent layer or model
 changes. Clear releases accepted response data and comparison candidates. A late
@@ -286,10 +293,10 @@ model's map; saved files remain available if that model has closed.
 
 ## Typed review ownership and invalidation
 
-This package requires the installed GUI SDK **1.12**, its typed lifecycle,
+This package requires the installed GUI SDK **1.14**, its typed lifecycle,
 view/activity and native observation-import services, and its separately
-discoverable `IToolbox`, `IToolRuns`, `IToolPreviews`, `ISharedRibbon`, `IProgress` and
-`IPreviewLayers` capabilities. Tool panels share provider-independent workflow
+discoverable `IToolbox`, `IToolRuns`, `IToolPreviews`, `ISharedRibbon`, `IProgress`,
+`IPreviewLayers` and `IScenarioService` capabilities. Tool panels share provider-independent workflow
 code while keeping their editable state, preview attachments, worker attribution
 and cancellation independent. A review belongs to an exact Ready **open session**
 and load generation. Two open models may share a saved project UUID; switching

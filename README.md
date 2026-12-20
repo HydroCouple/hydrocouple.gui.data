@@ -1,7 +1,7 @@
 # OpenSWMM Data Sources
 
 A native plugin for `openswmm.gui`, built with the GUI or independently using the
-installed GUI SDK 1.12, matching Qt with Qt SVG, and GDAL. The SDK and plugin host
+installed GUI SDK 1.14, matching Qt with Qt SVG, and GDAL. The SDK and plugin host
 remain in the GUI repo.
 
 The source repository is [HydroCouple/hydrocouple.gui.data](https://github.com/HydroCouple/hydrocouple.gui.data).
@@ -94,7 +94,7 @@ limited to the selected sites' published record. An empty response does not impl
 zero flow.
 Use **Details and advanced options** for the full saved-property table and filters.
 All new C++ interfaces and source files use Doxygen comments. The plugin requires
-SDK 1.12 rainfall metadata, toolbox, shared ribbon, tool-run history, independent tool previews, typed lifecycle, view, UI activity, native time-series import, shared
+SDK 1.14 rainfall metadata, scenarios, toolbox, shared ribbon, tool-run history, independent tool previews, typed lifecycle, view, UI activity, native time-series import, shared
 progress and preview-layer services. Review ownership uses the
 per-open session and load generation, including when two models share a saved UUID.
 The guide distinguishes retained display from export authority and documents how

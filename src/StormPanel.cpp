@@ -12,6 +12,7 @@
 #include <sdk/IModelRainfall.hpp>
 #include <sdk/IModelInstance.hpp>
 #include <sdk/IProject.hpp>
+#include <sdk/IScenarioService.hpp>
 #include <sdk/IToolbox.hpp>
 #include <sdk/IToolRuns.hpp>
 #include <sdk/IToolPreviews.hpp>
@@ -75,6 +76,16 @@ const QVector<QVector<double>> &matrix(const FrequencyTable &table, FrequencyBou
 QDateTime modelClock(const QDateTime &value)
 {
     return QDateTime(value.date(), value.time(), QTimeZone::UTC);
+}
+/** @brief Name a scenario after a storm: its return period, or its depth when entered. */
+QString scenarioName(const StormSeries &storm, const QJsonObject &provenance)
+{
+    const QString hours =
+        number(storm.timesMinutes.isEmpty() ? 0. : storm.timesMinutes.last() / 60.);
+    if (provenance.value("frequencyUse").toString() == "depth-and-shape")
+        return QObject::tr("Design storm, %1-year, %2 h")
+            .arg(number(provenance.value("returnPeriod").toDouble()), hours);
+    return QObject::tr("Design storm, %1 mm, %2 h").arg(number(storm.totalDepthMm), hours);
 }
 }
 
@@ -835,6 +846,20 @@ void StormPanel::buildDesign(QVBoxLayout *layout, QVBoxLayout *charts)
     auto *targetNote = new QLabel(tr("Apply sets the gage's series, recording interval and rainfall format. Clear the multiplier choice only when its existing scaling is intended."), targetBox);
     targetNote->setWordWrap(true);
     targetForm->addRow(targetNote);
+    mScenarioOptions = named(new QWidget(targetBox), "stormScenarioOptions");
+    auto *scenarioForm = new QFormLayout(mScenarioOptions);
+    scenarioForm->setContentsMargins(0, 0, 0, 0);
+    mNewScenario =
+        named(new QCheckBox(tr("Apply in a new scenario"), mScenarioOptions), "stormNewScenario");
+    mNewScenario->setChecked(true);
+    mNewScenario->setToolTip(tr(
+        "Create a scenario at the current revision, apply the storm there and commit it as one revision. Clear to edit the working copy."));
+    scenarioForm->addRow(mNewScenario);
+    mScenarioName = named(new QLineEdit(mScenarioOptions), "stormScenarioName");
+    mScenarioName->setAccessibleName(tr("Scenario name"));
+    scenarioForm->addRow(tr("Scenario name"), mScenarioName);
+    mScenarioOptions->hide();
+    targetForm->addRow(mScenarioOptions);
     mApply = named(new QPushButton(tr("Apply to model…"), targetBox), "stormApply");
     targetForm->addRow(mApply);
     layout->addWidget(targetBox);
@@ -842,6 +867,8 @@ void StormPanel::buildDesign(QVBoxLayout *layout, QVBoxLayout *charts)
     connect(targetToggle, &QToolButton::toggled, targetToggle, [targetToggle](bool shown) {
         targetToggle->setArrowType(shown ? Qt::DownArrow : Qt::RightArrow);
     });
+    connect(targetToggle, &QToolButton::toggled, this, &StormPanel::refreshScenarioOptions);
+    connect(mNewScenario, &QCheckBox::toggled, mScenarioName, &QWidget::setEnabled);
     connect(mGenerate, &QPushButton::clicked, this, &StormPanel::generate);
     connect(mApply, &QPushButton::clicked, this, &StormPanel::applyToModel);
     connect(mBasis, qOverload<int>(&QComboBox::currentIndexChanged), this, &StormPanel::refreshChart);
@@ -868,6 +895,7 @@ void StormPanel::buildDesign(QVBoxLayout *layout, QVBoxLayout *charts)
             mPeak->setValue(storm.parameters.value("peakRatio").toDouble(.5));
             mUpdating = false;
             mCandidateValid = true;
+            mScenarioName->setText(scenarioName(storm, source));
             mStatus->setText(tr("Selected %1, starting %2. Review the current model target before applying.")
                 .arg(storm.label, mStarts[selected].toString("yyyy-MM-dd HH:mm")));
         } else
@@ -1127,12 +1155,21 @@ void StormPanel::refreshTarget()
             mTargetCaption->setText(error.isEmpty() ? tr("Open a ready model to apply a storm.") : error);
     }
     mUpdating = false;
+    refreshScenarioOptions();
     if (changedRevision && mStatus && !changedTarget)
     {
         mCandidateValid = false;
         mStatus->setText(tr("The model changed. Review the series/gage choices, then generate or select a candidate again before applying."));
     }
     controls();
+}
+void StormPanel::refreshScenarioOptions()
+{
+    if (!mScenarioOptions)
+        return;
+    auto *scenarios = qobject_cast<Sdk::IScenarioService *>(mLifetime.data());
+    mScenarioOptions->setVisible(scenarios && !mTargetState.sessionId.isNull() &&
+                                 scenarios->scenarioState(mTargetState.sessionId).available);
 }
 void StormPanel::controls()
 {
@@ -1181,9 +1218,10 @@ void StormPanel::controls()
         mDuration->setEnabled(!descriptor->requires24Hours);
     }
     mGenerate->setEnabled(!busy && hasSource && descriptor != methods.cend());
-    mApply->setEnabled(mCandidateValid && !busy && !mTargetState.sessionId.isNull() &&
-                       !mRainUnit.isEmpty() && !mSeriesName->text().trimmed().isEmpty() &&
-                       (!mGage->currentData().toString().isEmpty() || !mGageName->text().trimmed().isEmpty()));
+    mApply->setEnabled(
+        mCandidateValid && !busy && !mScenarioPending && !mTargetState.sessionId.isNull() &&
+        !mRainUnit.isEmpty() && !mSeriesName->text().trimmed().isEmpty() &&
+        (!mGage->currentData().toString().isEmpty() || !mGageName->text().trimmed().isEmpty()));
 }
 void StormPanel::cancel()
 {
@@ -1335,6 +1373,8 @@ void StormPanel::generate()
                            .arg(request.durationMinutes));
     mCandidate->setCurrentIndex(mCandidates.size() - 1);
     mCandidateValid = true;
+    if (mScenarioName)
+        mScenarioName->setText(scenarioName(storm, provenance));
     QString detail = tr("%1 · total %2 mm · %3 intervals. Candidate stays in memory until applied.")
                                .arg(storm.label, number(storm.totalDepthMm)).arg(storm.depthsMm.size());
     if (storm.method == "chicago")
@@ -1412,6 +1452,45 @@ void StormPanel::applyToModel()
             return;
         }
     }
+    auto *scenarios = qobject_cast<Sdk::IScenarioService *>(mLifetime.data());
+    if (mScenario.isEmpty() && !mScenarioOptions->isHidden() && mNewScenario->isChecked()) {
+        // Create the scenario first; its reply applies the storm there and commits it.
+        const QString name = mScenarioName->text().trimmed();
+        const QString hint =
+            tr("Or clear \"Apply in a new scenario\" to apply the storm to the working copy.");
+        QString scenarioError;
+        mScenarioPending = true;
+        controls();
+        const bool started =
+            scenarios &&
+            scenarios->createScenario(
+                state.sessionId, state.loadGeneration, name,
+                tr("Design storm %1 on gage %2.").arg(series, gage), this,
+                [this, name, hint](const Sdk::ScenarioResult &result) {
+                    mScenarioPending = false;
+                    if (!result.ok) {
+                        mStatus->setText(result.error + ' ' + hint);
+                        controls();
+                        return;
+                    }
+                    mScenario = result.scenario.isEmpty() ? name : result.scenario;
+                    // Every path that reaches the edit replaces this message.
+                    mStatus->setText(
+                        tr("Created scenario %1; the storm was not applied.").arg(mScenario));
+                    applyToModel();
+                    mScenario.clear();
+                    controls();
+                },
+                &scenarioError);
+        if (!started) {
+            mScenarioPending = false;
+            mStatus->setText(
+                (scenarioError.isEmpty() ? tr("Scenarios are unavailable.") : scenarioError) + ' ' +
+                hint);
+            controls();
+        }
+        return;
+    }
     QVector<QDateTime> times;
     QVector<double> values;
     times.reserve(storm.intensityMmPerHour.size() + 1);
@@ -1482,8 +1561,12 @@ void StormPanel::applyToModel()
     if (!guard || !mLifetime)
         return;
     if (!ok) {
-        const QString detail = error.isEmpty()
-            ? tr("The storm could not be applied. Check for an existing time-series ID or a locked model; no model edit was committed.") : error;
+        QString detail =
+            error.isEmpty()
+                ? tr("The storm could not be applied. Check for an existing time-series ID or a locked model; no model edit was committed.")
+                : error;
+        if (!mScenario.isEmpty())
+            detail += tr(" Scenario %1 was created without the storm.").arg(mScenario);
         mStatus->setText(detail);
         if (runs && !run.isNull()) {
             runs->appendToolMessage(run, "error", detail);
@@ -1497,6 +1580,28 @@ void StormPanel::applyToModel()
                                     resetFactor ? tr("Gage multiplier set to 1.") : tr("Existing gage multiplier preserved; model rainfall includes that scaling."));
     mStatus->setText(detail);
     refreshTarget();
+    if (!mScenario.isEmpty()) {
+        const QString scenario = mScenario;
+        QString commitError;
+        const QString summary = tr("Apply design storm %1").arg(series);
+        const QString details =
+            tr("%1 · %2 mm · %3 min on gage %4.")
+                .arg(storm.label, number(storm.totalDepthMm))
+                .arg(number(storm.timesMinutes.isEmpty() ? 0. : storm.timesMinutes.last()), gage);
+        if (!scenarios ||
+            !scenarios->commit(
+                state.sessionId, state.loadGeneration, summary, details, tr("Design storm builder"),
+                this,
+                [this, detail, scenario](const Sdk::ScenarioResult &result) {
+                    mStatus->setText(
+                        result.ok ? tr("%1 Committed in scenario %2.").arg(detail, scenario)
+                                  : tr("%1 The storm is in scenario %2 but was not committed: %3")
+                                        .arg(detail, scenario, result.error));
+                },
+                &commitError))
+            mStatus->setText(tr("%1 The storm is in scenario %2 but was not committed: %3")
+                                 .arg(detail, scenario, commitError));
+    }
     if (runs && !run.isNull()) {
         runs->addToolResult(run, {Sdk::ToolResultKind::Value, tr("Model rainfall"),
                                   tr("Series %1; gage %2").arg(series, gage)});

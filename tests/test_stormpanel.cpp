@@ -9,6 +9,14 @@
  */
 #include "StormPanel.hpp"
 #include "NoaaClient.hpp"
+#include <sdk/ExtensionHost.hpp>
+#include <sdk/IEditScope.hpp>
+#include <sdk/IModelInstance.hpp>
+#include <sdk/IModelRainfall.hpp>
+#include <sdk/IProject.hpp>
+#include <sdk/IScenarioService.hpp>
+#include <sdk/ISessionEvents.hpp>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
 #include <QDir>
@@ -30,6 +38,7 @@
 #include <QMainWindow>
 #include <QTableView>
 #include <QTest>
+#include <QTimer>
 #include <cmath>
 
 using namespace OpenSWMM::Data;
@@ -57,6 +66,270 @@ void manual(StormPanel &panel)
     panel.findChild<QDoubleSpinBox *>("stormTotalDepth")->setValue(30.);
     panel.findChild<QSpinBox *>("stormDurationMinutes")->setValue(60);
     panel.findChild<QSpinBox *>("stormIntervalMinutes")->setValue(5);
+}
+namespace Sdk = OpenSWMM::Sdk;
+/** @brief Record each change of the one mediated edit a storm makes. */
+class Edit final : public Sdk::IEditScope
+{
+public:
+    Edit(QStringList *log, quint64 *revision) : calls(log), modelRevision(revision) {}
+    QStringList *calls;     ///< Shared, ordered record of edits and scenario calls.
+    quint64 *modelRevision; ///< Session revision a committed edit advances.
+    bool setAttribute(const QString &category, const QString &name, const QString &field,
+                      const QVariant &, QString *) override
+    {
+        calls->append(QStringLiteral("set %1 %2 %3").arg(category, name, field));
+        return true;
+    }
+    bool addNode(const QString &, int, QPointF) override { return false; }
+    bool addLink(const QString &, int, const QString &, const QString &,
+                 const QVector<QPointF> &) override
+    {
+        return false;
+    }
+    bool addGage(const QString &name, QPointF) override
+    {
+        calls->append("gage " + name);
+        return true;
+    }
+    bool addSubcatchment(const QString &, const QVector<QPointF> &) override { return false; }
+    bool rename(const QString &, const QString &, const QString &) override { return false; }
+    bool addTimeSeries(const QString &name, const QVector<QDateTime> &, const QVector<double> &,
+                       bool) override
+    {
+        calls->append("series " + name);
+        return true;
+    }
+    bool setGageSeries(const QString &gage, const QString &series, double, int) override
+    {
+        calls->append(QStringLiteral("bind %1 %2").arg(gage, series));
+        return true;
+    }
+    bool addInflow(const QString &, const QString &, const QString &, const QString &, double,
+                   double) override
+    {
+        return false;
+    }
+    bool commit(QString *) override
+    {
+        calls->append("commit edit");
+        ++*modelRevision;
+        return true;
+    }
+    bool abort(QString *) override { return true; }
+};
+class Model;
+/** @brief Unlocated project: a new gage cannot be placed at the query point. */
+class Project final : public Sdk::IProject
+{
+public:
+    Model *model = nullptr; ///< Borrowed owning model.
+    QJsonObject data;       ///< This extension's project state.
+    QUuid id() const override { return {}; }
+    QString path() const override { return {}; }
+    QString directory() const override { return {}; }
+    QList<Sdk::IModelInstance *> instances() const override;
+    QJsonObject extensionData() const override { return data; }
+    void setExtensionData(const QJsonObject &value) override { data = value; }
+    QString autosave(QString *) const override { return {}; }
+    QString crsWkt() const override { return {}; }
+    QString crsAuthority() const override { return {}; }
+    bool toLonLat(QPointF, QPointF *) const override { return false; }
+    bool fromLonLat(QPointF, QPointF *) const override { return false; }
+    QList<QVariantMap> layers() const override { return {}; }
+    QString addRasterLayer(const QString &, const QString &, QString *) override { return {}; }
+    QString addFeatureLayer(const QString &, const QString &, QString *) override { return {}; }
+    QJsonObject viewportBoundary(QString *) const override { return {}; }
+    QList<QVariantMap> polygonLayers() const override { return {}; }
+    QList<QVariantMap> boundaryFeatures(const QString &, bool, int, int) const override
+    {
+        return {};
+    }
+    QJsonObject boundaryPolygon(const QString &, qint64, QString *) const override { return {}; }
+    bool showPreview(const QJsonObject &, QString *) override { return false; }
+    void clearPreview() override {}
+};
+/** @brief Open model whose edits are recorded rather than applied. */
+class Model final : public QObject, public Sdk::IModelInstance
+{
+public:
+    QStringList *calls = nullptr;     ///< Shared record of edits.
+    quint64 *modelRevision = nullptr; ///< Session revision advanced by a commit.
+    Project projectValue;             ///< Owned project facade.
+    QUuid id() const override { return {}; }
+    QString title() const override { return "model"; }
+    QString inpPath() const override { return {}; }
+    QString engineVersion() const override { return "6.0.0"; }
+    QObject *lifetime() const override { return const_cast<Model *>(this); }
+    Sdk::IProject *project() const override { return const_cast<Project *>(&projectValue); }
+    bool isOpen() const override { return true; }
+    QList<QVariantMap> selection() const override { return {}; }
+    void select(const QList<QVariantMap> &) override {}
+    QString snapshot(QString *) const override { return {}; }
+    QVariantMap attributes(const QString &, const QString &) const override { return {}; }
+    Sdk::IAttributeProvider *attributeProvider() const override { return nullptr; }
+    QList<QVariantMap> results() const override { return {}; }
+    std::unique_ptr<Sdk::IEngineLease> acquireLease(Sdk::LeaseKind, QString *) override
+    {
+        return {};
+    }
+    std::unique_ptr<Sdk::INativeEditScope> nativeEdit(const QString &, QString *) override
+    {
+        return {};
+    }
+    std::unique_ptr<Sdk::IEditScope> edit(const QString &, QString *) override
+    {
+        return std::make_unique<Edit>(calls, modelRevision);
+    }
+    bool registerAttributeProvider(const QString &, Sdk::IComputedAttributeProvider *, QObject *,
+                                   QString *) override
+    {
+        return false;
+    }
+    void unregisterAttributeProvider(const QString &) override {}
+    void refreshAttributeProvider(const QString &) override {}
+};
+QList<Sdk::IModelInstance *> Project::instances() const
+{
+    return {model};
+}
+/** @brief One Ready millimetre model, optionally in a project that keeps history.
+ * Scenario replies are queued, as the host's serial worker delivers them. */
+class Host final : public QObject,
+                   public Sdk::ExtensionHost,
+                   public Sdk::ISessionEvents,
+                   public Sdk::IModelRainfall,
+                   public Sdk::IScenarioService
+{
+    Q_OBJECT
+    Q_INTERFACES(
+        OpenSWMM::Sdk::ISessionEvents OpenSWMM::Sdk::IModelRainfall OpenSWMM::Sdk::IScenarioService)
+public:
+    Host()
+    {
+        model.calls = &calls;
+        model.modelRevision = &state.modelRevision;
+        model.projectValue.model = &model;
+        state.sessionId = QUuid::createUuid();
+        state.loadGeneration = 1;
+        state.modelRevision = 1;
+        state.status = Sdk::SessionStatus::Ready;
+        state.title = "model";
+    }
+    Model model;                  ///< The one open model.
+    Sdk::ModelSessionState state; ///< Its Ready session.
+    QStringList calls;            ///< Ordered edits and scenario calls.
+    bool history = true;          ///< The project has a first revision.
+    QString refusal;              ///< createScenario refuses at once with this text.
+    QString failure;              ///< createScenario's reply fails with this text.
+
+    Sdk::CompatibilityManifest manifest() const override { return {}; }
+    QString pluginId() const override { return "openswmm.gui.data"; }
+    QObject *lifetime() const override { return const_cast<Host *>(this); }
+    QList<Sdk::IProject *> projects() const override { return {model.project()}; }
+    Sdk::IProject *activeProject() const override { return model.project(); }
+    QList<Sdk::IModelInstance *> instances() const override
+    {
+        return {const_cast<Model *>(&model)};
+    }
+    Sdk::IModelInstance *activeInstance() const override { return const_cast<Model *>(&model); }
+    Sdk::IUiHost *ui() override { return nullptr; }
+    Sdk::ISettings *settings() override { return nullptr; }
+    Sdk::IConsole *console() override { return nullptr; }
+    Sdk::INetworkPolicy *network() override { return nullptr; }
+    Sdk::IRunRegistry *runRegistry() override { return nullptr; }
+    Sdk::IPlotService *plots() override { return nullptr; }
+    Sdk::IDialogs *dialogs() override { return nullptr; }
+    bool isDark() const override { return false; }
+    QColor themeColor(QPalette::ColorRole) const override { return {}; }
+    QMetaObject::Connection
+    observe(QObject *, std::function<void(const QString &, const QVariantMap &)>) override
+    {
+        return {};
+    }
+    Sdk::IJob *runJob(const QString &, std::function<void(Sdk::IJobContext &)>,
+                      std::function<void(bool, const QString &)>) override
+    {
+        return nullptr;
+    }
+    void prepareShutdown() override {}
+
+    Sdk::StateSnapshot stateSnapshot() const override { return {1, {state}}; }
+    Sdk::IModelInstance *resolveSession(const QUuid &id) const override
+    {
+        return id == state.sessionId ? const_cast<Model *>(&model) : nullptr;
+    }
+    QMetaObject::Connection observeState(QObject *, const Sdk::StateEventFilter &,
+                                         std::function<void(const Sdk::StateEvent &)>) override
+    {
+        return {};
+    }
+    QMetaObject::Connection
+    observeBeforeSave(QObject *, std::function<void(const Sdk::SaveRequest &)>) override
+    {
+        return {};
+    }
+
+    bool modelRainfall(const QUuid &id, quint64 generation, Sdk::RainfallModelInfo *info,
+                       QString *) const override
+    {
+        if (id != state.sessionId || generation != state.loadGeneration)
+            return false;
+        info->depthUnit = "mm";
+        info->start = QDateTime(QDate(2026, 1, 1), QTime(0, 0), QTimeZone::UTC);
+        return true;
+    }
+
+    Sdk::ScenarioState scenarioState(const QUuid &id) const override
+    {
+        Sdk::ScenarioState out;
+        out.available = history && id == state.sessionId;
+        out.scenario = "Baseline";
+        out.baseRevision = "r1";
+        out.scenarios = {"Baseline"};
+        return out;
+    }
+    bool createScenario(const QUuid &id, quint64 generation, const QString &name, const QString &,
+                        QObject *context, std::function<void(const Sdk::ScenarioResult &)> done,
+                        QString *error) override
+    {
+        if (!refusal.isEmpty() || id != state.sessionId || generation != state.loadGeneration) {
+            if (error)
+                *error = refusal;
+            return false;
+        }
+        calls.append("create " + name);
+        reply(context, std::move(done), {failure.isEmpty(), failure, name, "r1"});
+        return true;
+    }
+    bool commit(const QUuid &id, quint64 generation, const QString &summary, const QString &,
+                const QString &tool, QObject *context,
+                std::function<void(const Sdk::ScenarioResult &)> done, QString *) override
+    {
+        if (id != state.sessionId || generation != state.loadGeneration)
+            return false;
+        calls.append(QStringLiteral("commit %1 | %2").arg(summary, tool));
+        reply(context, std::move(done), {true, {}, {}, "r2"});
+        return true;
+    }
+
+private:
+    /** @brief Deliver a reply later, and only while its context lives. */
+    void reply(QObject *context, std::function<void(const Sdk::ScenarioResult &)> done,
+               const Sdk::ScenarioResult &result)
+    {
+        QTimer::singleShot(0, context, [done = std::move(done), result] { done(result); });
+    }
+};
+/** @brief The edit a storm makes on a new, unlocated gage. */
+QStringList stormEdit()
+{
+    return {"series DesignStorm",
+            "gage DesignGage",
+            "bind DesignGage DesignStorm",
+            "set gage DesignGage dataSource",
+            "set gage DesignGage scaleFactor",
+            "commit edit"};
 }
 }
 /** @brief Exercise actual widgets without relying on implementation-private model classes. */
@@ -225,6 +498,101 @@ private slots:
         QCOMPARE(panel.candidates().size(), 8);
         QCOMPARE(panel.candidates().first().totalDepthMm, 3.);
         QCOMPARE(panel.candidates().last().totalDepthMm, 10.);
+    }
+    /** @brief A storm from NOAA depths names its scenario by return period and duration. */
+    void aNoaaStormIsNamedForItsReturnPeriod()
+    {
+        StormWorkspace workspace(nullptr);
+        StormPanel panel(nullptr, StormPanel::Role::Design, &workspace);
+        QVERIFY(workspace.acceptFrequency(table()));
+        auto *method = panel.findChild<QComboBox *>("stormMethod");
+        method->setCurrentIndex(method->findData("alternating-block"));
+        auto *frequency = panel.findChild<QComboBox *>("stormFrequency");
+        frequency->setCurrentIndex(frequency->findData(100.));
+        panel.findChild<QSpinBox *>("stormDurationMinutes")->setValue(1440);
+        panel.findChild<QSpinBox *>("stormIntervalMinutes")->setValue(60);
+        panel.generate();
+        QCOMPARE(panel.candidates().size(), 1);
+        QCOMPARE(panel.findChild<QLineEdit *>("stormScenarioName")->text(),
+                 QStringLiteral("Design storm, 100-year, 24 h"));
+    }
+    /** @brief In a project with history the storm goes into a new scenario: created first,
+     * then edited, then committed as one revision naming the tool. */
+    void applyInANewScenarioCommitsOneRevision()
+    {
+        Host host;
+        StormWorkspace workspace(nullptr);
+        StormPanel panel(&host, StormPanel::Role::Design, &workspace);
+        manual(panel);
+        panel.generate();
+        QVERIFY(!panel.findChild<QWidget *>("stormScenarioOptions")->isHidden());
+        QVERIFY(panel.findChild<QCheckBox *>("stormNewScenario")->isChecked());
+        const QString name = QStringLiteral("Design storm, 30 mm, 1 h");
+        QCOMPARE(panel.findChild<QLineEdit *>("stormScenarioName")->text(), name);
+        auto *apply = panel.findChild<QPushButton *>("stormApply");
+        QVERIFY(apply->isEnabled());
+        panel.applyToModel();
+        // Nothing is edited before the scenario exists.
+        QCOMPARE(host.calls, QStringList{"create " + name});
+        QVERIFY(!apply->isEnabled());
+        QStringList expected{"create " + name};
+        expected << stormEdit() << "commit Apply design storm DesignStorm | Design storm builder";
+        QTRY_COMPARE(host.calls, expected);
+        auto *status = panel.findChild<QLabel *>("stormStatus");
+        QTRY_VERIFY2(status->text().contains("Committed in scenario " + name),
+                     qPrintable(status->text()));
+        QVERIFY(
+            host.model.projectValue.data.value("designStorms").toObject().contains("DesignStorm"));
+    }
+    /** @brief A refused scenario changes nothing and says how to edit the working copy. */
+    void aRefusedScenarioLeavesTheModelUntouched()
+    {
+        Host host;
+        host.refusal =
+            QStringLiteral("The model has uncommitted changes: commit or park them first.");
+        StormWorkspace workspace(nullptr);
+        StormPanel panel(&host, StormPanel::Role::Design, &workspace);
+        manual(panel);
+        panel.generate();
+        panel.applyToModel();
+        auto *status = panel.findChild<QLabel *>("stormStatus");
+        QVERIFY(status->text().startsWith(host.refusal));
+        QVERIFY(status->text().contains("Apply in a new scenario"));
+        QVERIFY(host.calls.isEmpty());
+        QVERIFY(panel.findChild<QPushButton *>("stormApply")->isEnabled());
+
+        // The same when the host refuses in its reply, after saving.
+        host.refusal.clear();
+        host.failure =
+            QStringLiteral("The model has uncommitted changes: commit or park them first.");
+        panel.applyToModel();
+        QTRY_VERIFY(status->text().startsWith(host.failure));
+        QTest::qWait(50);
+        QCOMPARE(host.calls, QStringList{"create Design storm, 30 mm, 1 h"});
+        QVERIFY(panel.findChild<QPushButton *>("stormApply")->isEnabled());
+    }
+    /** @brief Cleared, or without history, the storm edits the working copy as before. */
+    void withoutTheOptionTheWorkingCopyIsEdited()
+    {
+        Host host;
+        StormWorkspace workspace(nullptr);
+        StormPanel panel(&host, StormPanel::Role::Design, &workspace);
+        manual(panel);
+        panel.generate();
+        panel.findChild<QCheckBox *>("stormNewScenario")->setChecked(false);
+        QVERIFY(!panel.findChild<QLineEdit *>("stormScenarioName")->isEnabled());
+        panel.applyToModel();
+        QCOMPARE(host.calls, stormEdit());
+
+        Host plain;
+        plain.history = false;
+        StormPanel other(&plain, StormPanel::Role::Design, &workspace);
+        QVERIFY(other.findChild<QWidget *>("stormScenarioOptions")->isHidden());
+        manual(other);
+        other.generate();
+        other.applyToModel();
+        QTest::qWait(50);
+        QCOMPARE(plain.calls, stormEdit());
     }
     /** @brief Clear releases shared responses and visible candidate authority in both docks. */
     void clearReleasesSessionValues()
