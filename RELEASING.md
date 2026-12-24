@@ -42,7 +42,7 @@ results for the published revision. These workflows do not configure branch
 protection, a CLA bot, a Pages deployment or a release.
 
 The C++ workflow stages the SDK from the GUI reference `swmm6_gui` by default;
-manual runs can choose another ref. That ref must already supply SDK 1.5. A
+manual runs can choose another ref. That ref must already supply SDK 1.14. A
 SDK-only package identifies the public Qt boundary but does not qualify a binary
 against a complete GUI/engine kit. Full GUI and Windows/macOS acceptance remain
 release gates.

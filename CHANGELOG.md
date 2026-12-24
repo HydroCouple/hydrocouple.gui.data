@@ -5,6 +5,9 @@ conventional-commit and release-note conventions.
 
 ## [Unreleased]
 
+- Apply a design storm in a new scenario when the model keeps history. The storm tool offers "Apply in a new scenario", checked, with a scenario name: it creates the scenario at the current revision, switches to it and commits the storm there as one revision. With uncommitted changes it changes nothing and asks you to commit or park them first.
+- Require GUI SDK 1.14 for scenarios (`IScenarioService`).
+
 ## [0.1.0] - 2026-12-15
 
 First release, the version bundled with SWMMVis built from `swmm6_gui`.
