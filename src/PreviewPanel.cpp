@@ -541,6 +541,14 @@ void PreviewPanel::addDownloadResult(const Sdk::ToolResult &result)
         mToolRuns->addToolResult(mDownloadRun, result);
 }
 
+bool PreviewPanel::isSupported(QObject *lifetime)
+{
+    return qobject_cast<Sdk::ISessionEvents *>(lifetime) && qobject_cast<Sdk::IViewEvents *>(lifetime) &&
+           qobject_cast<Sdk::IActivityEvents *>(lifetime) && qobject_cast<Sdk::IViewControls *>(lifetime) &&
+           qobject_cast<Sdk::ITimeSeriesLayers *>(lifetime) && qobject_cast<Sdk::IProgress *>(lifetime) &&
+           qobject_cast<Sdk::IPreviewLayers *>(lifetime) && qobject_cast<Sdk::IToolPreviews *>(lifetime) &&
+           qobject_cast<Sdk::IToolRuns *>(lifetime);
+}
 PreviewPanel::~PreviewPanel()
 {
     mClosing = true;

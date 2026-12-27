@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Run from docs/: doxygen Doxyfile. Matches the GUI theme and output convention.
 PROJECT_NAME = "OpenSWMM Data Sources"
-PROJECT_NUMBER = 0.1.0
+PROJECT_NUMBER = 0.2.0
 PROJECT_BRIEF = "Monitoring-site and elevation-footprint previews for OpenSWMM GUI"
 PROJECT_LOGO = custom/swmmvis.png
 OUTPUT_DIRECTORY = .

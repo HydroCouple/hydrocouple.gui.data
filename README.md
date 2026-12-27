@@ -1,14 +1,21 @@
 # OpenSWMM Data Sources
 
-A native plugin for `openswmm.gui`, built with the GUI or independently using the
+Three native plugins for `openswmm.gui`, built with the GUI or independently using the
 installed GUI SDK 1.14, matching Qt with Qt SVG, and GDAL. The SDK and plugin host
 remain in the GUI repo.
 
 The source repository is [HydroCouple/hydrocouple.gui.data](https://github.com/HydroCouple/hydrocouple.gui.data).
-The plugin identity remains `openswmm.gui.data`; the hosted repository name does
-not change its GUI registration or installed package identity.
 
-This plugin previews USGS monitoring locations and 3DEP elevation products in
+| Plugin | Id | CMake target |
+|---|---|---|
+| Elevation data | `org.hydrocouple.swmmvis.data.terrain` | `openswmm_data_terrain` |
+| USGS observations | `org.hydrocouple.swmmvis.data.usgs` | `openswmm_data_usgs` |
+| Precipitation: NOAA Atlas 14 and design storms | `org.hydrocouple.swmmvis.data.noaa` | `openswmm_data_noaa` |
+
+They share source code but not each other's modules, so each works alone. Up to 0.1.0
+they were one plugin, `openswmm.gui.data`; SWMMVis moves its saved settings once.
+
+The first two preview USGS monitoring locations and 3DEP elevation products in
 the current viewport or an exact loaded polygon. It provides temporary labeled
 gage features, catalog search and optional attribute inspection, then downloads
 selected observations for an inclusive date range or selected elevation tiles.
@@ -21,7 +28,7 @@ for an explicit prepared model copy; downloading never changes model forcing.
 Published layers continue working when the Data plugin is disabled.
 
 **NOAA precipitation frequency…** and **Design storm builder…** are independent
-tools under **Data sources → Precipitation**. Fetch Atlas 14 point estimates and
+tools under **Precipitation**. Fetch Atlas 14 point estimates and
 temporal patterns live, compare frequency, hyetograph and cumulative curves in
 memory, and explicitly apply a selected storm to a model. NOAA responses and
 candidates are never written to a local cache or source folder. Apply creates the
@@ -61,13 +68,12 @@ application kit. An existing GUI dependency prefix can be reused with
 `VCPKG_MANIFEST_MODE=OFF` and `VCPKG_INSTALLED_DIR` pointing at that prefix's parent.
 
 Add the built plugin directory in **Tools → Plugins…**, then restart the GUI.
-Use the **Analysis Toolbox** button on the **View** ribbon. Under **Data sources →
-Download data**, **USGS time series…** and **Elevation raster…** each open their own
-dockable tool panel. The command palette provides the same commands.
+Use the **Analysis Toolbox** button on the **View** ribbon. **USGS time series…**, under
+**USGS observations**, and **Elevation raster…**, under **Elevation data**, each open
+their own dockable tool panel. The command palette provides the same commands.
 
-Ribbon placement is optional. In **Preferences → Extensions — Data sources → Ribbon placement**, choose
-**Toolbox only** (the default), **Shared Data tab**, or **Separate Data tab** and apply
-the preference. The shared tab can contain command groups from several plugins.
+Ribbon placement is optional and set for each plugin. Under **Preferences → Extensions**, choose
+the plugin, then **Toolbox only** (the default) or **Shared Data tab**, and apply the preference. The shared tab can contain command groups from several plugins.
 Changing placement applies immediately and keeps the tool panels and previews available.
 The toolbox's graphical **Tags** checklist filters tools. USGS and DEM have **Download** and
 **USGS** tags; **Time series** narrows to gages, and **Raster** narrows to elevation.

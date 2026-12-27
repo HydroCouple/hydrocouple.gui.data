@@ -2,7 +2,7 @@
 
 ## Live NOAA Atlas 14 and design storms
 
-Expand **Data sources → Precipitation** in the Analysis Toolbox. **NOAA
+Expand **Precipitation** in the Analysis Toolbox. **NOAA
 precipitation frequency…** and **Design storm builder…** each open their own dock,
 and share only the accepted in-memory NOAA response. They also appear in the
 Precipitation group when optional Data ribbon placement is enabled.
@@ -58,11 +58,11 @@ qualified curve families, source resolutions, interpolation and fitting rules.
 ## USGS and elevation downloads
 
 Open a georeferenced model, click **Analysis Toolbox** on the **View** ribbon, and
-expand **Data sources → Download data**. Choose **USGS time series…** or
+expand **USGS observations** or **Elevation data**. Choose **USGS time series…** or
 **Elevation raster…** to open that tool's dockable panel. The command palette also
 provides both commands.
 
-The Data plugin starts with **Toolbox only** ribbon placement. Open **Preferences → Extensions — Data sources → Ribbon placement** to choose **Shared Data tab** or **Separate Data tab**.
+Each plugin starts with **Toolbox only** ribbon placement. Under **Preferences → Extensions**, choose the plugin and set **Ribbon placement** to **Shared Data tab** to change it.
 The shared tab hosts command groups from multiple plugins. Apply changes to update
 the ribbon immediately. Each panel can float or dock beside Layers. Reopening a
 tool raises its existing panel with its current inputs, preview and work. A
