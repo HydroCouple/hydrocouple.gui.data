@@ -1,6 +1,6 @@
 # Privacy Statement — openswmm.gui.data
 
-**Version 1.0 — last updated October 25, 2026**
+**Version 1.1 — last updated December 27, 2026**
 
 This statement explains what personal information the openswmm.gui.data software handles, and what personal information the project keeps about the people who contribute to it. In short:
 
@@ -12,7 +12,7 @@ This statement explains what personal information the openswmm.gui.data software
 
 ## 1. Who is responsible
 
-This project follows the stewardship conventions of the HydroCouple projects (<https://github.com/HydroCouple>). This local repository does not currently have a configured publication remote. It is to be stewarded by the **HydroCouple Foundation**, a nonprofit that **has not yet been formed**. Until the Foundation is incorporated, the person responsible for personal information handled by the project is **Caleb Buahin** (GitHub: [@cbuahin](https://github.com/cbuahin)), its founding Executive Director. Where data protection law uses the term, he is the *controller*. When the Foundation is incorporated, that responsibility will pass to it and we will update this statement.
+This project follows the stewardship conventions of the HydroCouple projects (<https://github.com/HydroCouple>). This repository is to be stewarded by the **HydroCouple Foundation**, a nonprofit that **has not yet been formed**. Until the Foundation is incorporated, the person responsible for personal information handled by the project is **Caleb Buahin** (GitHub: [@cbuahin](https://github.com/cbuahin)), its founding Executive Director. Where data protection law uses the term, he is the *controller*. When the Foundation is incorporated, that responsibility will pass to it and we will update this statement.
 
 The project does not process personal information on behalf of anyone else. In particular, it does not receive, host, or run your models or data.
 
@@ -34,27 +34,32 @@ Nothing, for us. Using the software sends no information to the project, and the
 
 ## 3. This package: openswmm.gui.data
 
-OpenSWMM Data Sources is a native GUI extension for reviewing monitoring sites
-and elevation-product footprints. It has no accounts, telemetry, analytics,
-advertising, automatic crash uploads or update checks. Loading the plugin does
-not automatically request a catalogue.
+OpenSWMM Data Sources is three GUI extensions for SWMMVis: **Elevation data**,
+**USGS observations**, and **Precipitation: NOAA Atlas 14 and design storms**. They
+have no accounts, telemetry, analytics, advertising, automatic crash uploads or
+update checks. Loading them makes no network request.
 
-**Network connections you choose.** Selecting **Preview** queries the USGS
-Water Data OGC API (`api.waterdata.usgs.gov`) or the National Map catalogue
-(`tnmaccess.nationalmap.gov`). Requests pass through the GUI host’s network
-manager and its HTTPS, offline and allowed-host policy. Retries or redirects
-for that request also use the host policy.
+**Network connections you choose.** Each request goes straight from your computer to
+the service, through the GUI host’s network manager and its HTTPS, offline and
+allowed-host policy. Retries and redirects use the same policy. Every service receives
+your IP address and an application user-agent, `OpenSWMM-Data/0.1`.
 
-The service receives your IP address, the search area’s longitude/latitude
-bounding box, the chosen dataset and record limit where applicable, and an
-application user-agent. The exact boundary polygon, including holes, is used
-locally to filter results; the remote query uses its envelope. The plugin does
-not upload the loaded model, feature-layer file, or observation time series.
-The service’s own policies apply to the request.
+| What you do | Service | What is sent |
+|---|---|---|
+| Preview elevation | `tnmaccess.nationalmap.gov` | The search area’s longitude/latitude bounding box, the dataset and the record limit |
+| Download elevation | The address the National Map catalogue gives for each file | The request for that file |
+| Preview monitoring sites | `api.waterdata.usgs.gov` | The search area’s bounding box and the record limit |
+| Select monitoring sites | `api.waterdata.usgs.gov` | The selected site numbers and the measurement, to look up their period of record. This happens on selection, before any download |
+| Download observations | `api.waterdata.usgs.gov` | The selected site numbers, measurement and dates, and your USGS API key if one is set |
+| Fetch NOAA rainfall or temporal patterns | `hdsc.nws.noaa.gov` | The latitude and longitude, units and series; for patterns, the region’s file request |
 
-The current package requests catalogue metadata. It does not download the
-advertised terrain payloads, import observation series or use an API key. Future
-work that changes those behaviors must update this statement.
+The exact boundary polygon, including holes, is used on your computer to filter the
+results; only its envelope is sent. The extensions do not upload the loaded model or
+your feature layers. Building and applying a design storm needs no network connection.
+Each service’s own policies apply to its requests.
+
+**USGS API key.** The key is optional. SWMMVis keeps it in its local settings, as plain
+text, and it is sent only to `api.waterdata.usgs.gov`.
 
 **Files on your device.**
 
@@ -69,8 +74,12 @@ work that changes those behaviors must update this statement.
   response origin. Saved/cache provenance can include an absolute local file
   path; raw responses retain the service’s original metadata. Review these
   files before sharing them if the model location, area or paths are sensitive.
-- The plugin’s preview-limit preference and dock state are stored through the
-  GUI host’s local settings. The host also manages output, job and recovery
+- Downloads go to the folder you choose: observation CSV and raw responses, or the
+  original GeoTIFFs and the cropped mosaic, with a manifest that includes the reviewed
+  area. Imported observations and elevation are also added to the open project.
+- NOAA responses and design storm candidates stay in memory. Applying a storm writes
+  its rainfall series and a short source and method note into the model.
+- Preferences and dock state are stored through the GUI host’s local settings. The host also manages output, job and recovery
   records; see the GUI project’s privacy statement for those services.
 - Temporary preview overlays are held in the GUI and are not permanent feature
   layers unless explicitly exported.

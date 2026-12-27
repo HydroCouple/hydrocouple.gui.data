@@ -19,8 +19,7 @@ Source publication does not establish a release, DOI or signing automation.
 4. Run `cd docs` and `doxygen Doxyfile`; verify zero warnings, navigation,
    copied assets, code/reference links and light/dark styling. The generated
    site is `docs/html/`. Theme assets copied from the GUI retain upstream notices.
-5. Keep the project version in `CMakeLists.txt`, runtime `ExtensionInfo` in
-   `src/Extension.cpp`, `vcpkg.json`, `docs/Doxyfile`, and `CITATION.cff` aligned.
+5. Keep the project version in `CMakeLists.txt`, `vcpkg.json`, `docs/Doxyfile`, and `CITATION.cff` aligned.
    Summarize the shipped behavior and qualification limits in [CHANGELOG](CHANGELOG.md).
    `cliff.toml` supports the same Conventional Commits/git-cliff grouping as the GUI.
 6. Review [LICENSE](LICENSE), [NOTICE](NOTICE), [AUTHORS](AUTHORS.md),

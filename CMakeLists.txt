@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (c) 2026 Caleb Buahin. All rights reserved.
 cmake_minimum_required(VERSION 3.21)
-project(OpenSWMMData VERSION 0.1.0 LANGUAGES CXX)
+project(OpenSWMMData VERSION 0.2.0 LANGUAGES CXX)
 if(NOT CMAKE_CONFIGURATION_TYPES AND NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "Build configuration" FORCE)
 endif()
@@ -23,18 +23,48 @@ else()
 endif()
 find_package(GDAL REQUIRED)
 find_package(Qt6 REQUIRED COMPONENTS Svg)
-openswmmvis_add_extension(openswmm_data
-    ID openswmm.gui.data CAPTION "Data sources" VERSION 0.1.0
+# Two static libraries hold what the components share. Their classes end up in more than one
+# loaded module, so nothing of them may be exported: see the visibility settings below.
+add_library(openswmm_data_shell STATIC src/DataExtension.cpp src/DataExtension.hpp
+    src/CommandIcons.cpp src/CommandIcons.hpp)
+target_link_libraries(openswmm_data_shell PUBLIC OpenSWMMVis::Sdk PRIVATE Qt6::Svg)
+add_library(openswmm_data_catalogue STATIC src/PreviewPanel.cpp src/PreviewPanel.hpp
+    src/Catalog.cpp src/Catalog.hpp src/CatalogueFilter.cpp src/CatalogueFilter.hpp
+    src/PayloadDownload.cpp src/PayloadDownload.hpp src/OperationProgress.hpp src/NetworkRetry.hpp)
+target_link_libraries(openswmm_data_catalogue PUBLIC OpenSWMMVis::Sdk PRIVATE GDAL::GDAL)
+
+# One module per data source, each with its own id, settings and release package.
+openswmmvis_add_extension(openswmm_data_terrain
+    ID org.hydrocouple.swmmvis.data.terrain CAPTION "Elevation data" VERSION ${PROJECT_VERSION}
     VENDOR "OpenSWMM" LICENSE "GPL-3.0-or-later"
-    SOURCES src/Extension.cpp src/PreviewPanel.cpp src/PreviewPanel.hpp src/Catalog.cpp src/Catalog.hpp
-            src/PayloadDownload.cpp src/PayloadDownload.hpp src/OperationProgress.hpp
-            src/NetworkRetry.hpp
-            src/CatalogueFilter.cpp src/CatalogueFilter.hpp src/CommandIcons.cpp src/CommandIcons.hpp
-            src/Precipitation.cpp src/Precipitation.hpp src/StandardStormCurves.hpp src/NoaaClient.cpp src/NoaaClient.hpp
-            src/StormPanel.cpp src/StormPanel.hpp
+    SOURCES src/TerrainExtension.cpp resources/openswmm_data_icons.qrc)
+openswmmvis_add_extension(openswmm_data_usgs
+    ID org.hydrocouple.swmmvis.data.usgs CAPTION "USGS observations" VERSION ${PROJECT_VERSION}
+    VENDOR "OpenSWMM" LICENSE "GPL-3.0-or-later"
+    SOURCES src/UsgsExtension.cpp resources/openswmm_data_icons.qrc)
+openswmmvis_add_extension(openswmm_data_noaa
+    ID org.hydrocouple.swmmvis.data.noaa CAPTION "Precipitation: NOAA Atlas 14 and design storms"
+    VERSION ${PROJECT_VERSION} VENDOR "OpenSWMM" LICENSE "GPL-3.0-or-later"
+    SOURCES src/NoaaExtension.cpp src/StormPanel.cpp src/StormPanel.hpp src/NoaaClient.cpp
+            src/NoaaClient.hpp src/Precipitation.cpp src/Precipitation.hpp src/StandardStormCurves.hpp
             resources/openswmm_data_icons.qrc)
-set_target_properties(openswmm_data PROPERTIES AUTORCC ON)
-target_link_libraries(openswmm_data PRIVATE GDAL::GDAL Qt6::Svg)
+target_link_libraries(openswmm_data_terrain PRIVATE openswmm_data_shell openswmm_data_catalogue)
+target_link_libraries(openswmm_data_usgs PRIVATE openswmm_data_shell openswmm_data_catalogue)
+target_link_libraries(openswmm_data_noaa PRIVATE openswmm_data_shell)
+set(OPENSWMM_DATA_MODULES openswmm_data_terrain openswmm_data_usgs openswmm_data_noaa)
+set_target_properties(openswmm_data_shell openswmm_data_catalogue PROPERTIES
+    AUTOMOC ON POSITION_INDEPENDENT_CODE ON)
+set_target_properties(openswmm_data_shell openswmm_data_catalogue ${OPENSWMM_DATA_MODULES} PROPERTIES
+    CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
+foreach(_module IN LISTS OPENSWMM_DATA_MODULES)
+    target_compile_definitions(${_module} PRIVATE OPENSWMM_DATA_VERSION="${PROJECT_VERSION}")
+    # A statically linked GDAL must stay private to each module, too.
+    if(APPLE)
+        target_link_options(${_module} PRIVATE "LINKER:-exported_symbol,_qt_plugin_*" "LINKER:-dead_strip")
+    elseif(UNIX)
+        target_link_options(${_module} PRIVATE "LINKER:--exclude-libs,ALL" "LINKER:--gc-sections")
+    endif()
+endforeach()
 # Source consumers opt into these tests; a standalone Data build keeps them on.
 option(OPENSWMM_DATA_BUILD_TESTS "Build offline catalog/geometry checks" ${PROJECT_IS_TOP_LEVEL})
 if(OPENSWMM_DATA_BUILD_TESTS)
@@ -98,6 +128,17 @@ if(OPENSWMM_DATA_BUILD_TESTS)
         SDK_DATA_ICON_VERIFICATION_DIRECTORY="${PROJECT_SOURCE_DIR}/tests/verification/plugin_ribbon_2026-10/icons")
     add_test(NAME data_command_icons COMMAND test_commandicons)
     set_tests_properties(data_command_icons PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+    # Loads the three built modules into one process, as SWMMVis does.
+    add_executable(test_modules tests/test_modules.cpp)
+    set_target_properties(test_modules PROPERTIES AUTOMOC ON)
+    target_compile_features(test_modules PRIVATE cxx_std_20)
+    target_link_libraries(test_modules PRIVATE OpenSWMMVis::Sdk Qt6::Test)
+    target_compile_definitions(test_modules PRIVATE DATA_VERSION="${PROJECT_VERSION}"
+        DATA_TERRAIN="$<TARGET_FILE:openswmm_data_terrain>" DATA_USGS="$<TARGET_FILE:openswmm_data_usgs>"
+        DATA_NOAA="$<TARGET_FILE:openswmm_data_noaa>")
+    add_dependencies(test_modules ${OPENSWMM_DATA_MODULES})
+    add_test(NAME data_modules COMMAND test_modules)
+    set_tests_properties(data_modules PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 endif()
 
 # Use the same docs/ working directory and HTML layout as the GUI.

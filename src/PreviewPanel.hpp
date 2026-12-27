@@ -59,6 +59,10 @@ public:
                  QWidget *parent = nullptr);
     /** @brief Cancel pending requests/jobs and remove this plugin's transient overlay. */
     ~PreviewPanel() override;
+    /** @brief Check that the host offers every service a catalog tool uses.
+     * @param[in] lifetime Host object on which services are discovered.
+     * @return True when none is missing. */
+    static bool isSupported(QObject *lifetime);
     /** @brief Select a catalog adapter from a ribbon command.
      * @param[in] source Monitoring locations or elevation footprints. */
     void setSource(Source source);
