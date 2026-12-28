@@ -5,11 +5,14 @@ conventional-commit and release-note conventions.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 - **Three extensions instead of one.** Elevation data (`org.hydrocouple.swmmvis.data.terrain`), USGS observations (`org.hydrocouple.swmmvis.data.usgs`) and Precipitation: NOAA Atlas 14 and design storms (`org.hydrocouple.swmmvis.data.noaa`) replace the combined `openswmm.gui.data`. Each can be turned on, updated and released on its own. SWMMVis moves the saved settings to them once. In the Analysis Toolbox each has its own folder.
 - Offer two ribbon placements, Toolbox only and Shared Data tab. The three extensions share one Data tab, so a saved "Separate Data tab" now shows that tab.
 - The precipitation extension no longer contains GDAL.
 - Correct the privacy statement: it left out downloads, the USGS API key, the record-period lookup and NOAA.
 - Apply a design storm in a new scenario when the model keeps history. The storm tool offers "Apply in a new scenario", checked, with a scenario name: it creates the scenario at the current revision, switches to it and commits the storm there as one revision. With uncommitted changes it changes nothing and asks you to commit or park them first.
+- Release packages for Windows, Linux and macOS (Apple silicon and Intel) with a manifest for each extension, for the HydroCouple Registry.
 - Require GUI SDK 1.14 for scenarios (`IScenarioService`).
 
 ## [0.1.0] - 2026-12-15

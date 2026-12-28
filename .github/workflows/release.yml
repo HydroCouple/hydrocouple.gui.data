@@ -1,0 +1,33 @@
+name: Release
+
+# Builds and tests the three extensions on four platforms. A version tag also drafts the GitHub
+# release with the packages and the manifests the HydroCouple Registry reads (RELEASING.md).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", "packaging/**", "vcpkg.json", "CMakeLists.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    # Keep the two commits the same: the SWMMVis whose SDK and compilers the packages are for.
+    uses: HydroCouple/openswmm.gui/.github/workflows/extension-release.yml@10009b2072ce439afbded168fa136d1476a50c00
+    with:
+      swmmvis_ref: 10009b2072ce439afbded168fa136d1476a50c00
+      targets: openswmm_data_terrain openswmm_data_usgs openswmm_data_noaa
+      include: LICENSE NOTICE PRIVACY.md LICENSES
+      vcpkg: true
+      run_tests: true
+    secrets: inherit

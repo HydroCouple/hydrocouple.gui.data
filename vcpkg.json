@@ -2,8 +2,18 @@
   "name": "openswmm-gui-data",
   "version-string": "0.2.0",
   "homepage": "https://github.com/HydroCouple/hydrocouple.gui.data",
+  "license": "GPL-3.0-or-later",
+  "builtin-baseline": "9e593bb18ea69cc5095e012465dcd675a822ed0d",
   "dependencies": [
-    "gdal"
-  ],
-  "license": "GPL-3.0-or-later"
+    {
+      "name": "gdal",
+      "default-features": false,
+      "features": [
+        "geos",
+        "jpeg",
+        "png",
+        "sqlite3"
+      ]
+    }
+  ]
 }

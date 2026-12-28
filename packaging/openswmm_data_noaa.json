@@ -1,0 +1,4 @@
+{
+  "description": "Fetches NOAA Atlas 14 rainfall for a location in SWMMVis, builds design storms from it or from standard distributions, compares them, and writes the chosen storm into the model.",
+  "url": "https://github.com/HydroCouple/hydrocouple.gui.data"
+}
