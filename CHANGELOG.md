@@ -12,6 +12,7 @@ conventional-commit and release-note conventions.
 - The precipitation extension no longer contains GDAL.
 - Correct the privacy statement: it left out downloads, the USGS API key, the record-period lookup and NOAA.
 - Apply a design storm in a new scenario when the model keeps history. The storm tool offers "Apply in a new scenario", checked, with a scenario name: it creates the scenario at the current revision, switches to it and commits the storm there as one revision. With uncommitted changes it changes nothing and asks you to commit or park them first.
+- Elevation searches find tiles in builds made with MSVC or Apple Clang 17. Each tile's outline was built wrongly there, so the search found none.
 - Release packages for Windows, Linux and macOS (Apple silicon and Intel) with a manifest for each extension, for the HydroCouple Registry.
 - Require GUI SDK 1.14 for scenarios (`IScenarioService`).
 

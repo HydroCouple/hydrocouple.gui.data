@@ -33,10 +33,11 @@ Geometry geometry(const QJsonObject &value)
 /** @brief Form a coverage rectangle in longitude/latitude order. */
 QJsonObject rectangle(double x0, double y0, double x1, double y1)
 {
-    return {{"type", "Polygon"},
-            {"coordinates",
-             QJsonArray{QJsonArray{QJsonArray{x0, y0}, QJsonArray{x1, y0}, QJsonArray{x1, y1},
-                                   QJsonArray{x0, y1}, QJsonArray{x0, y0}}}}};
+    const QJsonArray ring{QJsonArray{x0, y0}, QJsonArray{x1, y0}, QJsonArray{x1, y1},
+                          QJsonArray{x0, y1}, QJsonArray{x0, y0}};
+    QJsonArray rings;
+    rings.append(ring); // Not QJsonArray{ring}, which some compilers make a copy of ring.
+    return {{"type", "Polygon"}, {"coordinates", rings}};
 }
 }
 
