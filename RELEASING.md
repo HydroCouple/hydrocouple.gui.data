@@ -1,8 +1,14 @@
 # Releasing openswmm.gui.data
 
-This repository's first release is 0.1.0 (tag `v0.1.0`). It is hosted at
+The first release was 0.1.0, as source only. Releases from 0.2.0 carry packages. It is hosted at
 [HydroCouple/hydrocouple.gui.data](https://github.com/HydroCouple/hydrocouple.gui.data).
-Source publication does not establish a release, DOI or signing automation.
+
+Pushing a version tag, such as `v0.2.0`, runs `.github/workflows/release.yml`. It builds and tests
+the three extensions on four platforms with SWMMVis's extension release workflow, and drafts a
+release with a package for each platform, a manifest for each extension and `SHA256SUMS`. Publish
+the draft as a normal release marked **Latest**: the HydroCouple Registry reads that one and picks
+up later versions by itself. The two SWMMVis commits in the workflow name the SDK the packages are
+built for. Move them when SWMMVis changes its Qt or compiler.
 
 ## Prepare a release
 
@@ -38,7 +44,7 @@ The included workflows validate documentation, build the installed-SDK consumer
 and offline catalog/preview lifecycle tests on Linux, and provide CodeQL/Scorecard
 scaffolding. Workflow files do not establish a passing GitHub run: check Actions
 results for the published revision. These workflows do not configure branch
-protection, a CLA bot, a Pages deployment or a release.
+protection or a CLA bot.
 
 The C++ workflow stages the SDK from the GUI reference `swmm6_gui` by default;
 manual runs can choose another ref. That ref must already supply SDK 1.14. A

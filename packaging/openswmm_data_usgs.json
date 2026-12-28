@@ -1,0 +1,4 @@
+{
+  "description": "Finds USGS monitoring sites for the current view or a boundary polygon in SWMMVis, shows them on the map, and downloads their observations as time series beside the model.",
+  "url": "https://github.com/HydroCouple/hydrocouple.gui.data"
+}

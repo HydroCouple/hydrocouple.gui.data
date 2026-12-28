@@ -63,10 +63,11 @@ namespace
 QJsonObject polygon(bool distant = false)
 {
     const double x = distant ? -60. : -77.;
-    return {{"type", "Polygon"},
-            {"coordinates", QJsonArray{QJsonArray{QJsonArray{x, 40.}, QJsonArray{x + 1., 40.},
-                                                  QJsonArray{x + 1., 41.}, QJsonArray{x, 41.},
-                                                  QJsonArray{x, 40.}}}}};
+    const QJsonArray ring{QJsonArray{x, 40.}, QJsonArray{x + 1., 40.}, QJsonArray{x + 1., 41.},
+                          QJsonArray{x, 41.}, QJsonArray{x, 40.}};
+    QJsonArray rings;
+    rings.append(ring); // Not QJsonArray{ring}, which some compilers make a copy of ring.
+    return {{"type", "Polygon"}, {"coordinates", rings}};
 }
 /** @brief Produce one recorded monitoring location inside the ordinary review area. */
 QByteArray catalogue()

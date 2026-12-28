@@ -1,0 +1,4 @@
+{
+  "description": "Finds USGS 3D Elevation Program terrain for the current view or a boundary polygon in SWMMVis, shows the tiles on the map, and downloads them as the original GeoTIFFs or one cropped raster.",
+  "url": "https://github.com/HydroCouple/hydrocouple.gui.data"
+}
