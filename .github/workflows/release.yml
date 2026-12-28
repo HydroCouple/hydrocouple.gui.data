@@ -25,9 +25,9 @@ jobs:
       id-token: write
       attestations: write
     # Keep the two commits the same: the SWMMVis whose SDK and compilers the packages are for.
-    uses: HydroCouple/openswmm.gui/.github/workflows/extension-release.yml@a89522428c1cb68cd8f5b8f0304d31f079e47dc0
+    uses: HydroCouple/openswmm.gui/.github/workflows/extension-release.yml@b4aa06ff0bd2762a8803c0d277c924b3546a16f5
     with:
-      swmmvis_ref: a89522428c1cb68cd8f5b8f0304d31f079e47dc0
+      swmmvis_ref: b4aa06ff0bd2762a8803c0d277c924b3546a16f5
       targets: openswmm_data_terrain openswmm_data_usgs openswmm_data_noaa
       include: LICENSE NOTICE PRIVACY.md LICENSES
       vcpkg: true
