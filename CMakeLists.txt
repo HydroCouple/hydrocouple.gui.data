@@ -139,6 +139,10 @@ if(OPENSWMM_DATA_BUILD_TESTS)
     add_dependencies(test_modules ${OPENSWMM_DATA_MODULES})
     add_test(NAME data_modules COMMAND test_modules)
     set_tests_properties(data_modules PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+    if(WIN32) # The offscreen platform finds no fonts there, so text would have no true width.
+        set_property(TEST data_stormpanel data_preview data_payload data_command_icons data_modules
+            APPEND PROPERTY ENVIRONMENT "QT_QPA_FONTDIR=$ENV{WINDIR}/Fonts")
+    endif()
 endif()
 
 # Use the same docs/ working directory and HTML layout as the GUI.
