@@ -5,6 +5,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    # A tag's run can reuse only the libraries built on main.
+    branches: [main]
   pull_request:
     paths: [".github/workflows/release.yml", "packaging/**", "vcpkg.json", "CMakeLists.txt"]
   workflow_dispatch:
@@ -23,9 +25,9 @@ jobs:
       id-token: write
       attestations: write
     # Keep the two commits the same: the SWMMVis whose SDK and compilers the packages are for.
-    uses: HydroCouple/openswmm.gui/.github/workflows/extension-release.yml@10009b2072ce439afbded168fa136d1476a50c00
+    uses: HydroCouple/openswmm.gui/.github/workflows/extension-release.yml@a89522428c1cb68cd8f5b8f0304d31f079e47dc0
     with:
-      swmmvis_ref: 10009b2072ce439afbded168fa136d1476a50c00
+      swmmvis_ref: a89522428c1cb68cd8f5b8f0304d31f079e47dc0
       targets: openswmm_data_terrain openswmm_data_usgs openswmm_data_noaa
       include: LICENSE NOTICE PRIVACY.md LICENSES
       vcpkg: true
